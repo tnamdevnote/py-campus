@@ -20,10 +20,15 @@ A small 3D web classroom for practicing Python together. Students and one profes
 
 Up to 10 people. No login and nothing is saved.
 
+### Bevo avatars
+
+Everyone shows up as a 3D Bevo longhorn. When you join, you get one of 15 Bevos at random (Texas Fan, Graduate, Coffee Run, Cheerleader, Scientist, A+ Student, Book Carrier, Cyclist, Phone Walker, Guitarist, Runner, Traveler, Meditator, Photographer, Explorer), preferring one nobody in the room has yet. The HUD shows which one you got. Open `avatars.html` to see all of them side by side.
+
 ## How it's built (demo version)
 
 - `index.html` is the whole app: three.js for the 3D room, CodeMirror for the editor, and Pyodide (Python compiled to WebAssembly) in a Web Worker to run code. Runs stop after 10 seconds.
 - Hosted on Vercel as a static page. Live sync goes through **Supabase Realtime**: presence for who's here (name, role, seat, hand), broadcast for movement, chat, code and the whiteboard. The Supabase URL and anon/publishable key in `index.html` are public by design.
+- `bevo.js` builds the Bevo avatars from three.js primitives (no model files), and `avatars.html` is a gallery of them.
 - `server.js` is an optional local relay: `node server.js` (Node 18+, no install), then open http://localhost:3000. It stands in for Supabase so you can run the classroom offline on one network. Browsers allow about 6 open connections per site, so use separate browsers or devices for more than 5 people in local mode.
 
 The planned Python version replaces Supabase with a FastAPI WebSocket server that holds the room state in Python classes; see the docs above.
