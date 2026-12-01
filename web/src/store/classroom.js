@@ -18,6 +18,7 @@ function socketUrl() {
 
 export const initialState = {
   status: 'connecting',   // 'connecting' | 'open' | 'closed'
+  closeCode: null,        // why the server closed the connection, if it said
   lobby: { playerCount: 0, professorTaken: false, full: false },
   myId: null,             // set by "welcome"; null means still on the join screen
   joining: false,
@@ -46,7 +47,7 @@ export const useClassroom = create((set, get) => ({
     socket = new WebSocket(socketUrl());
     set({ status: 'connecting' });
     socket.onopen = () => set({ status: 'open' });
-    socket.onclose = () => set({ status: 'closed' });
+    socket.onclose = (e) => set({ status: 'closed', closeCode: e.code });
     socket.onmessage = (event) => {
       let message;
       try { message = JSON.parse(event.data); } catch { return; }

@@ -1,0 +1,16 @@
+# Render Blueprint: in the Render dashboard choose New > Blueprint and pick
+# this repo. Render builds the Dockerfile and redeploys on every push to main.
+services:
+  - type: web
+    name: py-campus
+    runtime: docker
+    plan: free            # sleeps after ~15 min with nobody connected; "starter" stays awake
+    branch: main
+    autoDeploy: true
+    healthCheckPath: /health
+    numInstances: 1       # one classroom = one process; never scale this up
+    envVars:
+      # Optional. Once you know the site's address, lock /ws to it, e.g.
+      # https://py-campus.onrender.com (without it, the same site is still allowed).
+      - key: PYCAMPUS_ALLOWED_ORIGINS
+        sync: false

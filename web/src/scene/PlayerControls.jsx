@@ -17,7 +17,7 @@ export default function PlayerControls() {
   // On joining: step from the shared spawn point to a random spot near the back.
   useEffect(() => {
     const angle = Math.random() * Math.PI;
-    Object.assign(myTarget, { x: Math.cos(angle) * 3, z: 6.3 + Math.sin(angle), ry: Math.PI });
+    Object.assign(myTarget, { x: Math.cos(angle) * 3, z: 5.4 + Math.sin(angle) * 0.6, ry: Math.PI });
     useClassroom.getState().send('move', { position: { ...myTarget } });
   }, []);
 

@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import CodeMirror from '@uiw/react-codemirror';
 import { python } from '@codemirror/lang-python';
+import { indentUnit } from '@codemirror/language';
 import { oneDark } from '@codemirror/theme-one-dark';
 import { useShallow } from 'zustand/react/shallow';
 import { selectMe, useClassroom } from '../store/classroom.js';
 import { pythonLoaded, runPython } from '../python/runner.js';
 
-const extensions = [python()];
+const extensions = [python(), indentUnit.of('    ')]; // Python style: 4 spaces
 
 // The whiteboard popup: a Problem tab, then one tab per student's code.
 export default function BoardPanel() {

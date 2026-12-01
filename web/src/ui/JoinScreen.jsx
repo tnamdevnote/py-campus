@@ -5,9 +5,10 @@ import { useClassroom } from '../store/classroom.js';
 const FAMOUS = ['Ada', 'Guido', 'Grace', 'Linus', 'Alan', 'Barbara', 'Ken', 'Margaret', 'Dennis', 'Katherine'];
 const randomName = () => `${FAMOUS[Math.floor(Math.random() * FAMOUS.length)]} ${Math.floor(10 + Math.random() * 90)}`;
 
-function statusLine({ status, lobby, joining, joinError, maxPlayers }) {
+function statusLine({ status, closeCode, lobby, joining, joinError, maxPlayers }) {
   if (status === 'connecting') return 'Connecting…';
-  if (status === 'closed') return 'Could not reach the classroom server. Is it running? Reload to try again.';
+  if (status === 'closed' && closeCode === 1013) return 'The classroom is busy right now. Reload to try again in a minute.';
+  if (status === 'closed') return 'Could not reach the classroom server. Reload to try again.';
   if (joining) return 'Joining…';
   if (joinError) return joinError;
   if (lobby.full) return `The classroom is full (${maxPlayers} people). Try again soon.`;
@@ -20,7 +21,7 @@ export default function JoinScreen() {
   // Pick only what this screen shows. useShallow makes the component
   // re-render only when one of these fields changes, not on every update.
   const state = useClassroom(useShallow((s) => ({
-    status: s.status, lobby: s.lobby, joining: s.joining, joinError: s.joinError, maxPlayers: s.maxPlayers, join: s.join,
+    status: s.status, closeCode: s.closeCode, lobby: s.lobby, joining: s.joining, joinError: s.joinError, maxPlayers: s.maxPlayers, join: s.join,
   })));
   const { status, lobby, joining, join } = state;
   const closed = status !== 'open' || joining;

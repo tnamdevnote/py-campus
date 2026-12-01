@@ -1,16 +1,20 @@
 """End-to-end: real FastAPI app, real WebSocket frames, through TestClient."""
 
 from contextlib import ExitStack
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
 from pycampus.app import create_app
+from pycampus.settings import Settings
+
+NO_BUILD = Settings(web_dist=Path("/nonexistent"))
 
 
 @pytest.fixture
 def client():
-    with TestClient(create_app()) as c:
+    with TestClient(create_app(settings=NO_BUILD)) as c:
         yield c
 
 
@@ -29,7 +33,7 @@ def join(ws, name, role="student"):
 
 
 def test_health(client):
-    assert client.get("/health").json() == {"ok": True, "player_count": 0, "professor_taken": False, "full": False}
+    assert client.get("/health").json() == {"ok": True, "connections": 0, "player_count": 0, "professor_taken": False, "full": False}
 
 
 def test_first_message_is_lobby_status(client):

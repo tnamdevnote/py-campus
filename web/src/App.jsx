@@ -21,6 +21,7 @@ export default function App() {
   const openBoard = useClassroom((s) => s.openBoard);
   const boardOpen = useClassroom((s) => s.boardOpen);
   const spotlight = useClassroom((s) => s.board.spotlight);
+  const lost = useClassroom((s) => s.myId !== null && s.status === 'closed');
 
   useEffect(() => { connect(); }, [connect]); // open the WebSocket once
   useEffect(() => { if (joined) useClassroom.getState().initMyPane(); }, [joined]);
@@ -38,6 +39,7 @@ export default function App() {
           <Hud />
           <Log />
           <Notice />
+          {lost && <div className="notice">Lost the connection to the classroom. Reload to rejoin.</div>}
           <ChatBox />
           <Actions />
           {boardOpen && <BoardPanel />}

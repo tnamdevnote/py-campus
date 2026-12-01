@@ -43,4 +43,18 @@ uvicorn pycampus.app:app --reload     # then open http://localhost:8000
 
 See [server/README.md](server/README.md) for the layout and the tests.
 
+### Deploy (Render)
+
+The `Dockerfile` builds the React app and serves it from FastAPI, so the page and the `/ws` WebSocket are one site. To put it online:
+
+1. Sign in at [render.com](https://render.com) with GitHub.
+2. **New > Blueprint**, pick this repo. Render reads `render.yaml`, builds the Dockerfile, and redeploys on every push to `main`.
+3. Open the `https://<name>.onrender.com` address it gives you.
+
+It must run as **one** process (the room lives in memory). Optional settings, as environment variables:
+`PYCAMPUS_ALLOWED_ORIGINS` (sites allowed to open `/ws`), `PYCAMPUS_MAX_CONNECTIONS` (default 30),
+`PYCAMPUS_RATE_PER_SEC` / `PYCAMPUS_RATE_BURST` (default 20 / 40 messages). See `server/pycampus/settings.py`.
+
+To try the production setup locally: `cd web && npm run build`, then `cd server && uvicorn pycampus.app:app` and open http://localhost:8000 (the older single-file page moves to `/classic`).
+
 `web/` is a new client for the Python server, built with Vite, React, React Three Fiber and Zustand. Run the Python server, then `cd web && npm install && npm run dev` and open http://localhost:5173. See [web/README.md](web/README.md).

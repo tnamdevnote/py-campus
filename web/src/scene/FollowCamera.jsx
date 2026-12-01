@@ -4,6 +4,8 @@ import { ROOM } from './layout.js';
 import { avatarGroups } from './movement.js';
 import { useClassroom } from '../store/classroom.js';
 
+const LOOK_Y = 2.2; // how high the camera aims: high enough to keep the whole board in view
+const CAM_Y = 3.8;  // how high the camera sits
 const goal = new Vector3(), lookGoal = new Vector3(), look = new Vector3(0, 1.5, -4), away = new Vector3();
 
 // After joining: the camera sits behind me, facing the whiteboard, and eases
@@ -22,8 +24,8 @@ export default function FollowCamera() {
       lookGoal.set(p.x, 1.25, p.z);
     } else if (me) {
       const { x, z } = me.position;
-      goal.set(x * 0.6, 4.6, Math.min(z + 6.5, ROOM.d / 2 - 0.3));
-      lookGoal.set(x * 0.5, 1.4, z - 4);
+      goal.set(x * 0.6, CAM_Y, Math.min(z + 6.5, ROOM.d / 2 - 0.3));
+      lookGoal.set(x * 0.5, LOOK_Y, z - 4);
     } else return;
     const ease = 1 - Math.exp(-4 * Math.min(delta, 0.05));
     camera.position.lerp(goal, ease);
