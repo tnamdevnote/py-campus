@@ -1,0 +1,25 @@
+:root {
+  --accent: #ffb020;
+  --ink: #f3f1ea;
+  --panel: rgba(20, 24, 32, 0.88);
+  --line: rgba(255, 255, 255, 0.14);
+}
+
+html, body, #root { margin: 0; height: 100%; }
+body {
+  overflow: hidden;
+  background: #1a1d24;
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+button { font: inherit; cursor: pointer; }
+
+.app { position: fixed; inset: 0; }
+
+.hud {
+  position: fixed; top: 12px; left: 12px;
+  font-size: 13px; line-height: 1.55;
+  background: var(--panel); padding: 8px 12px; border-radius: 10px;
+  max-width: calc(100% - 48px);
+}
+.hud b { color: var(--accent); }
