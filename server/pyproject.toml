@@ -1,0 +1,13 @@
+[project]
+name = "pycampus-server"
+version = "0.1.0"
+description = "Python backend for the Py Campus 3D classroom"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

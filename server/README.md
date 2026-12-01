@@ -1,0 +1,39 @@
+# Py Campus backend (Python)
+
+The Python rebuild of the classroom server, built step by step from the UML in the
+Py Campus FigJam board. The browser client (`index.html`) stays as it is for now.
+
+## Run the tests
+
+```bash
+cd server
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements-dev.txt
+pytest
+```
+
+## Layout
+
+```
+server/
+  pycampus/
+    domain/          classroom rules as plain Python classes (no FastAPI)
+      actions.py     Action enum: MOVE, JUMP, CHAT, SIT, SPOTLIGHT, ...
+      roles.py       Role (abstract), Student, Professor, make_role()
+      player.py      Player
+      seat.py        Seat
+      position.py    Position (frozen dataclass)
+      avatar.py      Avatar + Avatar.random()
+      code_pad.py    CodePad (code + output text; the server never runs it)
+      errors.py      DomainError and the rule errors
+  tests/             pytest
+```
+
+## Build plan
+
+1. [x] Domain: `Action`, `Role`, `Student`, `Professor`, `Position`, `Avatar`, `CodePad`, `Player`, `Seat`
+2. [ ] Domain: `Room`, `Whiteboard`, `BoardContent`, `Chat`
+3. [ ] Protocol: Pydantic messages and the `Dispatcher`
+4. [ ] FastAPI `/ws` endpoint and `ConnectionManager`
+5. [ ] Switch the browser client from Supabase to the WebSocket server
