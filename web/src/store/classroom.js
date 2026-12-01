@@ -52,6 +52,14 @@ export const useClassroom = create((set, get) => ({
     if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type, ...body }));
   },
 
+  // Jump: show it here right away, and tell everyone else.
+  jump() {
+    const { myId, players, jumps, send } = get();
+    if (!myId || players[myId]?.seat != null) return;
+    set({ jumps: { ...jumps, [myId]: (jumps[myId] ?? 0) + 1 } });
+    send('jump');
+  },
+
   join(name, role) {
     const { joining, myId, send } = get();
     if (joining || myId) return;

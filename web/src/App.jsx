@@ -2,6 +2,9 @@ import { useEffect } from 'react';
 import { Canvas } from '@react-three/fiber';
 import Classroom from './scene/Classroom.jsx';
 import IdleCamera from './scene/IdleCamera.jsx';
+import FollowCamera from './scene/FollowCamera.jsx';
+import Players from './scene/Players.jsx';
+import PlayerControls from './scene/PlayerControls.jsx';
 import { useClassroom } from './store/classroom.js';
 import JoinScreen from './ui/JoinScreen.jsx';
 import Hud from './ui/Hud.jsx';
@@ -18,7 +21,8 @@ export default function App() {
     <div className="app">
       <Canvas flat camera={{ fov: 55, near: 0.1, far: 100, position: [0, 7, 12] }} dpr={[1, 2]}>
         <Classroom onSeatClick={(index) => console.log('seat', index)} />
-        <IdleCamera />
+        <Players />
+        {joined ? <><PlayerControls /><FollowCamera /></> : <IdleCamera />}
       </Canvas>
       {joined ? (
         <>

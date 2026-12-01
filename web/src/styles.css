@@ -56,3 +56,16 @@ button { font: inherit; cursor: pointer; }
 @media (max-width: 640px) {
   .log { display: none; }
 }
+
+/* ---- name tags above avatars (drei <Html>) ---- */
+.tag-anchor { pointer-events: none; }
+.tag {
+  transform: translate(-50%, -100%);
+  display: flex; flex-direction: column; align-items: center; gap: 4px; white-space: nowrap;
+}
+.name { color: #fff; background: rgba(0, 0, 0, 0.6); padding: 2px 8px; border-radius: 10px; font-size: 13px; font-weight: 600; }
+.name.me { background: rgba(214, 120, 20, 0.9); }
+.name .prof { color: var(--accent); margin-left: 4px; }
+.name.me .prof { color: #fff3c4; }
+.hand { font-size: 22px; animation: wave 1s ease-in-out infinite alternate; }
+@keyframes wave { to { transform: rotate(14deg); } }

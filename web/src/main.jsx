@@ -8,3 +8,10 @@ createRoot(document.getElementById('root')).render(
     <App />
   </StrictMode>,
 );
+
+// In development, expose the store for poking at in the browser console:
+//   __pc.store.getState().players
+if (import.meta.env.DEV) {
+  const [{ useClassroom }, { avatarGroups }] = await Promise.all([import('./store/classroom.js'), import('./scene/movement.js')]);
+  window.__pc = { store: useClassroom, avatarGroups };
+}

@@ -44,12 +44,17 @@ web/
       Whiteboard.jsx    the board, drawn on a canvas texture
       IdleCamera.jsx    the slow camera drift before you join
       bevo.js           the 15 Bevo avatars (copied from the root bevo.js)
+      Players.jsx       one <Avatar> per person in the room
+      Avatar.jsx        a Bevo + name tag; glides to its position in useFrame
+      PlayerControls.jsx arrow keys walk, Space jumps, sends "move" 10 times a second
+      FollowCamera.jsx  the camera behind you after you join
+      movement.js       per-frame data kept outside React (my target, avatar groups, collisions)
 ```
 
 ## Plan
 
 1. [x] Vite + R3F room
 2. [x] Join screen + WebSocket store
-3. [ ] Avatars and movement
+3. [x] Avatars and movement
 4. [ ] Chat, hand, seats
 5. [ ] Whiteboard, editor, Pyodide
