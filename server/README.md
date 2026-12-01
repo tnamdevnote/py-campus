@@ -26,6 +26,9 @@ server/
       position.py    Position (frozen dataclass)
       avatar.py      Avatar + Avatar.random()
       code_pad.py    CodePad (code + output text; the server never runs it)
+      room.py        Room (the one classroom), Bounds, LobbyStatus, the 20 seats
+      board.py       Whiteboard, BoardContent (abstract), CodeContent
+      chat.py        Chat (keeps the last 50), ChatMessage
       errors.py      DomainError and the rule errors
   tests/             pytest
 ```
@@ -33,7 +36,7 @@ server/
 ## Build plan
 
 1. [x] Domain: `Action`, `Role`, `Student`, `Professor`, `Position`, `Avatar`, `CodePad`, `Player`, `Seat`
-2. [ ] Domain: `Room`, `Whiteboard`, `BoardContent`, `Chat`
+2. [x] Domain: `Room`, `Whiteboard`, `BoardContent`, `Chat`
 3. [ ] Protocol: Pydantic messages and the `Dispatcher`
 4. [ ] FastAPI `/ws` endpoint and `ConnectionManager`
 5. [ ] Switch the browser client from Supabase to the WebSocket server

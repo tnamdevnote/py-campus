@@ -21,3 +21,39 @@ class SeatTaken(DomainError):
 
 class CodeTooLong(DomainError):
     code = "code_too_long"
+
+
+class RoomFull(DomainError):
+    code = "room_full"
+
+
+class ProfessorTaken(DomainError):
+    code = "professor_taken"
+
+
+class InvalidName(DomainError):
+    code = "invalid_name"
+
+
+class NotInRoom(DomainError):
+    code = "not_in_room"
+
+
+class NotAllowed(DomainError):
+    code = "not_allowed"
+
+
+class InvalidSeat(DomainError):
+    code = "invalid_seat"
+
+
+class InvalidChat(DomainError):
+    code = "invalid_chat"
+
+
+class InvalidSpotlight(DomainError):
+    code = "invalid_spotlight"
+
+
+class BoardTooLong(DomainError):
+    code = "board_too_long"
