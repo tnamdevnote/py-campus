@@ -31,4 +31,14 @@ Everyone shows up as a 3D Bevo longhorn. When you join, you get one of 15 Bevos 
 - `bevo.js` builds the Bevo avatars from three.js primitives (no model files), and `avatars.html` is a gallery of them.
 - `server.js` is an optional local relay: `node server.js` (Node 18+, no install), then open http://localhost:3000. It stands in for Supabase so you can run the classroom offline on one network. Browsers allow about 6 open connections per site, so use separate browsers or devices for more than 5 people in local mode.
 
-The planned Python version replaces Supabase with a FastAPI WebSocket server that holds the room state in Python classes; see the docs above.
+## Python version (in progress)
+
+`server/` is the rebuild with a Python backend: a FastAPI WebSocket server that holds the room state in Python classes, so the server decides who can sit where and who is the professor. It serves its own copy of the page:
+
+```bash
+cd server
+pip install -r requirements-dev.txt
+uvicorn pycampus.app:app --reload     # then open http://localhost:8000
+```
+
+See [server/README.md](server/README.md) for the layout and the tests.

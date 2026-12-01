@@ -20,13 +20,21 @@ cd server
 uvicorn pycampus.app:app --reload
 ```
 
-The classroom WebSocket is at `ws://localhost:8000/ws`, and
-`http://localhost:8000/health` shows who's in the room.
+Open http://localhost:8000 in two browser windows to try the classroom. The page
+is `client/index.html`, a copy of the main `index.html` that talks to this server
+over the WebSocket at `/ws` instead of Supabase. `http://localhost:8000/health`
+shows who's in the room.
+
+The Supabase version in the repo root still runs the live demo on Vercel, because
+Vercel can't host a Python WebSocket server. Once this server is hosted somewhere,
+`client/index.html` can replace the root `index.html`.
 
 ## Layout
 
 ```
 server/
+  client/
+    index.html       the classroom page, using the Python server instead of Supabase
   pycampus/
     domain/          classroom rules as plain Python classes (no FastAPI)
       actions.py     Action enum: MOVE, JUMP, CHAT, SIT, SPOTLIGHT, ...
@@ -47,7 +55,7 @@ server/
       dispatcher.py       Dispatcher: parse -> msg.handle(room, sender) -> catch errors
     transport/
       connections.py ConnectionManager: open sockets, sends each message to its Audience
-    app.py           FastAPI app: GET /health and the /ws WebSocket endpoint
+    app.py           FastAPI app: the page at /, GET /health, and the /ws WebSocket
   tests/             pytest
 ```
 
@@ -57,4 +65,4 @@ server/
 2. [x] Domain: `Room`, `Whiteboard`, `BoardContent`, `Chat`
 3. [x] Protocol: Pydantic messages and the `Dispatcher`
 4. [x] FastAPI `/ws` endpoint and `ConnectionManager`
-5. [ ] Switch the browser client from Supabase to the WebSocket server
+5. [x] Switch the browser client from Supabase to the WebSocket server

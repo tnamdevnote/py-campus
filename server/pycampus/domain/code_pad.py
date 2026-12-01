@@ -13,6 +13,7 @@ class CodePad:
     def __init__(self) -> None:
         self._code = ""
         self._output = ""
+        self._error = False
 
     @property
     def code(self) -> str:
@@ -22,11 +23,17 @@ class CodePad:
     def output(self) -> str:
         return self._output
 
-    def update(self, code: str, output: str = "") -> None:
+    @property
+    def error(self) -> bool:
+        """True when the last run ended with an exception."""
+        return self._error
+
+    def update(self, code: str, output: str = "", error: bool = False) -> None:
         if len(code) > self.MAX_CHARS or len(output) > self.MAX_CHARS:
             raise CodeTooLong(f"code and output are limited to {self.MAX_CHARS} characters")
         self._code = code
         self._output = output
+        self._error = error
 
     def to_dict(self) -> dict:
-        return {"code": self._code, "output": self._output}
+        return {"code": self._code, "output": self._output, "error": self._error}

@@ -207,7 +207,7 @@ def test_update_code(room):
     ana = room.join("Ana", "student")
     room.update_code(ana, "print(2 + 2)", "4\n")
     assert ana.code_pad.code == "print(2 + 2)"
-    assert room.snapshot()["panes"][ana.id] == {"code": "print(2 + 2)", "output": "4\n"}
+    assert room.snapshot()["panes"][ana.id] == {"code": "print(2 + 2)", "output": "4\n", "error": False}
 
 
 def test_professor_writes_on_the_board(room):
@@ -253,3 +253,17 @@ def test_internal_lists_are_protected(room):
     room.seats.clear()
     assert len(room.players) == 1
     assert len(room.seats) == 20
+
+
+def test_new_players_get_a_bevo_nobody_is_using(room):
+    seen = set()
+    for i in range(10):
+        p = room.join(f"P{i}", "student")
+        assert p.avatar.variant not in seen
+        seen.add(p.avatar.variant)
+
+
+def test_code_pad_keeps_error_flag(room):
+    ana = room.join("Ana", "student")
+    room.update_code(ana, "1/0", "ZeroDivisionError", error=True)
+    assert ana.code_pad.to_dict()["error"] is True

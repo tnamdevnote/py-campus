@@ -85,6 +85,7 @@ class CodeChanged(ServerMessage):
     player_id: str
     code: str
     output: str
+    error: bool = False
 
 
 class BoardChanged(ServerMessage):

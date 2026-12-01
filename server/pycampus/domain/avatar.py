@@ -25,9 +25,10 @@ class Avatar:
             raise ValueError(f"unknown Bevo variant: {self.variant!r}")
 
     @classmethod
-    def random(cls, rng: _random.Random | None = None) -> "Avatar":
-        """Factory method: build a random Avatar."""
-        return cls((rng or _random).choice(BEVO_VARIANTS))
+    def random(cls, rng: _random.Random | None = None, avoid: set[str] = frozenset()) -> "Avatar":
+        """Factory method: build a random Avatar, preferring variants not in avoid."""
+        free = [v for v in BEVO_VARIANTS if v not in avoid] or list(BEVO_VARIANTS)
+        return cls((rng or _random).choice(free))
 
     @property
     def index(self) -> int:

@@ -99,3 +99,10 @@ def test_room_resets_when_everyone_leaves(client):
     with client.websocket_connect("/ws") as ws:
         ws.receive_json()
         assert join(ws, "Bo")["room"]["chat"] == []
+
+
+def test_serves_the_classroom_page_and_bevo(client):
+    page = client.get("/")
+    assert page.status_code == 200 and "new WebSocket" in page.text
+    assert "export const BEVOS" in client.get("/bevo.js").text
+    assert client.get("/server.js").status_code == 404     # only the listed files are served

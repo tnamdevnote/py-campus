@@ -140,11 +140,13 @@ class UpdateCode(ClientMessage):
     type: Literal["code"]
     code: str = Field(max_length=20_000)
     output: str = Field(default="", max_length=20_000)
+    error: bool = False
 
     def handle(self, room, sender_id):
         player = self._sender(room, sender_id)
-        room.update_code(player, self.code, self.output)
-        return [Outgoing(CodeChanged(player_id=player.id, code=self.code, output=self.output), Audience.OTHERS)]
+        room.update_code(player, self.code, self.output, self.error)
+        changed = CodeChanged(player_id=player.id, code=self.code, output=self.output, error=self.error)
+        return [Outgoing(changed, Audience.OTHERS)]
 
 
 # ------------------------------------------------------------------ whiteboard

@@ -16,6 +16,7 @@ broadcasts the results.
 from dataclasses import dataclass
 
 from .actions import Action
+from .avatar import Avatar
 from .board import BoardContent, Whiteboard
 from .chat import Chat, ChatMessage
 from .errors import (
@@ -60,7 +61,7 @@ class LobbyStatus:
 def default_seats() -> list[Seat]:
     """20 seats: 5 columns x 4 rows of desks, chairs just behind each desk."""
     seats = []
-    for z in (-3.5, -0.5, 2.5, 5.5):
+    for z in (-3.6, -1.4, 0.8, 3.0):
         for x in (-6.4, -3.2, 0.0, 3.2, 6.4):
             seats.append(Seat(len(seats), Position(x, 0.0, z + 0.95, 3.14159)))
     return seats
@@ -95,7 +96,8 @@ class Room:
             raise RoomFull(f"the classroom is full ({self.MAX_PLAYERS} people)")
         if role.name == "professor" and self._professor() is not None:
             raise ProfessorTaken("there is already a professor")
-        player = Player(name, role, position=self.SPAWN, player_id=player_id)
+        in_use = {p.avatar.variant for p in self._players.values()}
+        player = Player(name, role, avatar=Avatar.random(avoid=in_use), position=self.SPAWN, player_id=player_id)
         self._players[player.id] = player
         return player
 
@@ -151,9 +153,9 @@ class Room:
         self._require(player, Action.CHAT)
         return self._chat.post(player.id, text)
 
-    def update_code(self, player: Player, code: str, output: str = "") -> None:
+    def update_code(self, player: Player, code: str, output: str = "", error: bool = False) -> None:
         self._require(player, Action.WRITE_CODE)
-        player.code_pad.update(code, output)
+        player.code_pad.update(code, output, error)
 
     def write_board(self, player: Player, content: BoardContent) -> None:
         self._require(player, Action.WRITE_BOARD)

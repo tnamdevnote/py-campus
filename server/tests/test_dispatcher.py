@@ -191,3 +191,8 @@ def test_disconnect_before_join_says_nothing(d):
 def test_server_messages_serialize_with_type():
     data = json.loads(SeatChanged(player_id="a", seat=None).to_json())
     assert data == {"type": "seat_changed", "player_id": "a", "seat": None}
+
+
+def test_code_error_flag_is_relayed(joined):
+    out = only(send(joined, "ana", type="code", code="1/0", output="ZeroDivisionError", error=True))
+    assert out.message.error is True

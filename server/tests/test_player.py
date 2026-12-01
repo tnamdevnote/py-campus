@@ -85,7 +85,7 @@ def test_avatar_rejects_unknown_variant():
 def test_code_pad_stores_code_and_output():
     p = Player("Ana", Student())
     p.code_pad.update("print(1)", "1\n")
-    assert p.code_pad.to_dict() == {"code": "print(1)", "output": "1\n"}
+    assert p.code_pad.to_dict() == {"code": "print(1)", "output": "1\n", "error": False}
 
 
 def test_code_pad_size_limit():
