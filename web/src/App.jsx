@@ -10,17 +10,20 @@ import JoinScreen from './ui/JoinScreen.jsx';
 import Hud from './ui/Hud.jsx';
 import Log from './ui/Log.jsx';
 import Notice from './ui/Notice.jsx';
+import ChatBox from './ui/ChatBox.jsx';
+import Actions from './ui/Actions.jsx';
 
 export default function App() {
   const connect = useClassroom((s) => s.connect);
   const joined = useClassroom((s) => s.myId !== null);
+  const sit = useClassroom((s) => s.sit);
 
   useEffect(() => { connect(); }, [connect]); // open the WebSocket once
 
   return (
     <div className="app">
       <Canvas flat camera={{ fov: 55, near: 0.1, far: 100, position: [0, 7, 12] }} dpr={[1, 2]}>
-        <Classroom onSeatClick={(index) => console.log('seat', index)} />
+        <Classroom onSeatClick={joined ? sit : undefined} />
         <Players />
         {joined ? <><PlayerControls /><FollowCamera /></> : <IdleCamera />}
       </Canvas>
@@ -29,6 +32,8 @@ export default function App() {
           <Hud />
           <Log />
           <Notice />
+          <ChatBox />
+          <Actions />
         </>
       ) : (
         <JoinScreen />

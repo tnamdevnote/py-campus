@@ -4,11 +4,11 @@ import { useState } from 'react';
 // (onClick, onPointerOver), so there is no manual raycasting.
 export default function Chair({ seat, onClick, taken = false }) {
   const [hovered, setHovered] = useState(false);
-  const color = taken ? '#6b6f7a' : hovered ? '#5b8fe0' : '#3d6fb6';
+  const color = hovered && !taken ? '#5b8fe0' : '#3d6fb6'; // taken chairs don't light up
 
   const handlers = {
     onClick: (e) => { e.stopPropagation(); onClick?.(seat.index); },
-    onPointerOver: (e) => { e.stopPropagation(); setHovered(true); document.body.style.cursor = 'pointer'; },
+    onPointerOver: (e) => { e.stopPropagation(); if (taken || !onClick) return; setHovered(true); document.body.style.cursor = 'pointer'; },
     onPointerOut: () => { setHovered(false); document.body.style.cursor = ''; },
   };
 

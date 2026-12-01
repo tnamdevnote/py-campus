@@ -27,6 +27,7 @@ export const initialState = {
   bubbles: {},            // id -> { text, at }
   jumps: {},              // id -> how many times they've jumped (a change means "jump now")
   notice: null,           // { text, id }
+  zoomId: null,           // whose avatar the camera is zoomed in on (null = behind me)
 };
 
 let socket = null; // kept outside the state: it isn't data to draw
@@ -50,6 +51,36 @@ export const useClassroom = create((set, get) => ({
 
   send(type, body = {}) {
     if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type, ...body }));
+  },
+
+  // A short message at the top of the screen.
+  notify(text) {
+    set((s) => ({ notice: { text, id: (s.notice?.id ?? 0) + 1 } }));
+  },
+
+  // Ask to sit. A quick check here gives instant feedback; the server
+  // still decides (two people can click the same chair at the same time).
+  sit(index) {
+    const { players, myId, send, notify } = get();
+    const me = players[myId];
+    if (!me) return;
+    if (me.role === 'professor') return notify('Only students can sit.');
+    if (Object.values(players).some((p) => p.seat === index && p.id !== myId)) return notify('That seat is taken.');
+    send('sit', { seat_index: index });
+  },
+
+  raiseHand(up) {
+    get().send('raise_hand', { up });
+  },
+
+  // The server sends chat back to everyone (me too), so it appears when it returns.
+  chat(text) {
+    const clean = text.trim().slice(0, 200);
+    if (clean) get().send('chat', { text: clean });
+  },
+
+  setZoom(id) {
+    set({ zoomId: id });
   },
 
   // Jump: show it here right away, and tell everyone else.

@@ -24,7 +24,7 @@ export default function PlayerControls() {
   useEffect(() => {
     const down = (e) => {
       if (typing()) return;
-      if (e.key.startsWith('Arrow')) { e.preventDefault(); keys.current.add(e.key); }
+      if (e.key.startsWith('Arrow')) { e.preventDefault(); keys.current.add(e.key); useClassroom.getState().setZoom(null); }
       if (e.key === ' ') { e.preventDefault(); useClassroom.getState().jump(); }
     };
     const up = (e) => keys.current.delete(e.key);

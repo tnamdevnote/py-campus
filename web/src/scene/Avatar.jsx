@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import { makeBevo, setHandRaised, updateBevo } from './bevo.js';
@@ -7,6 +7,20 @@ import { avatarGroups, myTarget } from './movement.js';
 import { useClassroom } from '../store/classroom.js';
 
 const JUMP_TIME = 0.45, JUMP_HEIGHT = 0.8;
+const BUBBLE_MS = 5000;
+
+// The latest chat line from this person, shown for 5 seconds.
+function useBubble(id) {
+  const latest = useClassroom((s) => s.bubbles[id]);
+  const [text, setText] = useState(null);
+  useEffect(() => {
+    if (!latest) return;
+    setText(latest.text);
+    const timer = setTimeout(() => setText(null), BUBBLE_MS);
+    return () => clearTimeout(timer);
+  }, [latest]);
+  return text;
+}
 
 // One Bevo. The React part only re-renders when name, role, look, hand or seat
 // change. Walking is done in useFrame, reading the latest position straight
@@ -18,6 +32,8 @@ export default function Avatar({ id }) {
   const look = useClassroom((s) => s.players[id]?.avatar.index ?? 0);
   const hand = useClassroom((s) => !!s.players[id]?.hand);
   const jumps = useClassroom((s) => s.jumps[id] ?? 0);
+  const bubble = useBubble(id);
+  const setZoom = useClassroom((s) => s.setZoom);
 
   // bevo.js builds plain three.js objects; <primitive> puts them in the scene.
   const av = useMemo(() => makeBevo(look, { professor: role === 'professor' }), [look, role]);
@@ -68,11 +84,12 @@ export default function Avatar({ id }) {
 
   return (
     <group ref={group}>
-      <primitive object={av.root} />
+      <primitive object={av.root} onClick={(e) => { e.stopPropagation(); setZoom(id); }} />
       <Html position={[0, 1.85, 0]} center={false} className="tag-anchor" zIndexRange={[10, 0]}>
         <div className="tag">
+          {bubble && <div className="bubble">{bubble}</div>}
           {hand && <div className="hand">✋</div>}
-          <div className={`name${isMe ? ' me' : ''}`}>
+          <div className={`name${isMe ? ' me' : ''}`} onClick={() => setZoom(id)}>
             {name}{role === 'professor' && <span className="prof">Prof.</span>}
           </div>
         </div>

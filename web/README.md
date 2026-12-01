@@ -30,11 +30,14 @@ web/
       classroom.js      Zustand store: the WebSocket, all room state, and actions (join, send)
       handlers.js       one pure function per server message: (state, message) -> changes
       handlers.test.js  tests for those functions
+      classroom.test.js tests for the store actions (sit, jump)
     ui/
       JoinScreen.jsx    nickname + Student/Professor (disabled while a professor is in)
       Hud.jsx           who's here, your role, your Bevo, the keys
       Log.jsx           chat and join/leave lines
       Notice.jsx        short messages like "That seat is taken."
+      ChatBox.jsx       Enter to type, Enter to send
+      Actions.jsx       the Raise hand button (students) and the H / Escape keys
     scene/
       layout.js         positions of desks, the 20 seats, the board (matches the server)
       Classroom.jsx     puts the room together
@@ -56,5 +59,5 @@ web/
 1. [x] Vite + R3F room
 2. [x] Join screen + WebSocket store
 3. [x] Avatars and movement
-4. [ ] Chat, hand, seats
+4. [x] Chat, hand, seats
 5. [ ] Whiteboard, editor, Pyodide
