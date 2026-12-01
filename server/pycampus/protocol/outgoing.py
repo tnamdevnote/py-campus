@@ -7,9 +7,10 @@ from .server_messages import ServerMessage
 class Audience(Enum):
     """Who should receive a server message."""
 
-    SENDER = "sender"        # only the person who sent the request
-    OTHERS = "others"        # everyone except the sender
-    EVERYONE = "everyone"    # everyone connected, including people still on the join screen
+    SENDER = "sender"          # only the connection that sent the request
+    OTHERS = "others"          # everyone in the room except the sender
+    EVERYONE = "everyone"      # everyone in the room
+    CONNECTED = "connected"    # every open connection, including people still on the join screen
 
 
 @dataclass(frozen=True)

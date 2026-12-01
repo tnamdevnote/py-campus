@@ -13,6 +13,16 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
+## Run the server
+
+```bash
+cd server
+uvicorn pycampus.app:app --reload
+```
+
+The classroom WebSocket is at `ws://localhost:8000/ws`, and
+`http://localhost:8000/health` shows who's in the room.
+
 ## Layout
 
 ```
@@ -35,6 +45,9 @@ server/
       server_messages.py  server -> browser: Welcome, PlayerMoved, SeatChanged, Error, ...
       outgoing.py         Outgoing(message, to) and Audience: SENDER, OTHERS, EVERYONE
       dispatcher.py       Dispatcher: parse -> msg.handle(room, sender) -> catch errors
+    transport/
+      connections.py ConnectionManager: open sockets, sends each message to its Audience
+    app.py           FastAPI app: GET /health and the /ws WebSocket endpoint
   tests/             pytest
 ```
 
@@ -43,5 +56,5 @@ server/
 1. [x] Domain: `Action`, `Role`, `Student`, `Professor`, `Position`, `Avatar`, `CodePad`, `Player`, `Seat`
 2. [x] Domain: `Room`, `Whiteboard`, `BoardContent`, `Chat`
 3. [x] Protocol: Pydantic messages and the `Dispatcher`
-4. [ ] FastAPI `/ws` endpoint and `ConnectionManager`
+4. [x] FastAPI `/ws` endpoint and `ConnectionManager`
 5. [ ] Switch the browser client from Supabase to the WebSocket server

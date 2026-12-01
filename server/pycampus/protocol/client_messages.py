@@ -27,8 +27,8 @@ Finite = Annotated[float, Field(allow_inf_nan=False)]
 
 
 def lobby(room: Room) -> Outgoing:
-    """The current LobbyStatus, for everyone (including the join screen)."""
-    return Outgoing(LobbyStatus(**room.lobby_status().to_dict()), Audience.EVERYONE)
+    """The current LobbyStatus, for every connection (including the join screen)."""
+    return Outgoing(LobbyStatus(**room.lobby_status().to_dict()), Audience.CONNECTED)
 
 
 class ClientMessage(BaseModel):

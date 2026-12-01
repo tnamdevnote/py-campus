@@ -74,7 +74,7 @@ def test_join_returns_welcome_joined_and_lobby(d):
     assert welcome.message.you == "ana"
     assert welcome.message.room["players"][0]["name"] == "Ana"
     assert isinstance(joined.message, PlayerJoined) and joined.to is Audience.OTHERS
-    assert isinstance(lobby.message, LobbyStatus) and lobby.to is Audience.EVERYONE
+    assert isinstance(lobby.message, LobbyStatus) and lobby.to is Audience.CONNECTED
     assert lobby.message.player_count == 1
 
 
