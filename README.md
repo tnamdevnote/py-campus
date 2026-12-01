@@ -42,3 +42,5 @@ uvicorn pycampus.app:app --reload     # then open http://localhost:8000
 ```
 
 See [server/README.md](server/README.md) for the layout and the tests.
+
+`web/` is a new client for the Python server, built with Vite, React, React Three Fiber and Zustand. Run the Python server, then `cd web && npm install && npm run dev` and open http://localhost:5173. See [web/README.md](web/README.md).

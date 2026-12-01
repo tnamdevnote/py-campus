@@ -16,6 +16,9 @@ in `server/`). Vite forwards `/ws` to it, see `vite.config.js`.
 
 `npm test` runs the client tests (Vitest).
 
+Python runs in your browser with Pyodide, loaded from the jsDelivr CDN the first
+time you press Run. Set `VITE_PYODIDE_URL` to load it from somewhere else.
+
 ## Layout
 
 ```
@@ -37,14 +40,19 @@ web/
       Log.jsx           chat and join/leave lines
       Notice.jsx        short messages like "That seat is taken."
       ChatBox.jsx       Enter to type, Enter to send
-      Actions.jsx       the Raise hand button (students) and the H / Escape keys
+      BoardPanel.jsx    the whiteboard popup: Problem tab, a code tab per student, Run, Spotlight
+      keys.js           isTyping(): shortcuts stay quiet while you type
+      Actions.jsx       the Raise hand and Board buttons, and the H / B / Escape keys
+    python/
+      runner.js         runPython(code): one run at a time, stopped after 10 seconds
+      pyodide.worker.js Pyodide in a Web Worker, so endless loops can't freeze the page
     scene/
       layout.js         positions of desks, the 20 seats, the board (matches the server)
       Classroom.jsx     puts the room together
       Room.jsx          floor, walls, windows
       Furniture.jsx     Desk, ProfessorDesk
       Chair.jsx         a clickable seat (R3F pointer events)
-      Whiteboard.jsx    the board, drawn on a canvas texture
+      Whiteboard.jsx    the 3D board: the problem or the spotlighted code, drawn on a canvas texture
       IdleCamera.jsx    the slow camera drift before you join
       bevo.js           the 15 Bevo avatars (copied from the root bevo.js)
       Players.jsx       one <Avatar> per person in the room
@@ -60,4 +68,4 @@ web/
 2. [x] Join screen + WebSocket store
 3. [x] Avatars and movement
 4. [x] Chat, hand, seats
-5. [ ] Whiteboard, editor, Pyodide
+5. [x] Whiteboard, editor, Pyodide

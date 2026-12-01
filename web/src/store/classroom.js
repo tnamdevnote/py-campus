@@ -7,6 +7,8 @@ import { create } from 'zustand';
 import { applyMessage } from './handlers.js';
 
 const MAX_PLAYERS = 10;
+const STARTER = '# Write your Python here\nprint("Hello, class!")\n';
+const CODE_SEND_DELAY = 120; // ms: send code after a short pause in typing, not on every key
 
 function socketUrl() {
   if (import.meta.env.VITE_WS_URL) return import.meta.env.VITE_WS_URL;
@@ -28,9 +30,12 @@ export const initialState = {
   jumps: {},              // id -> how many times they've jumped (a change means "jump now")
   notice: null,           // { text, id }
   zoomId: null,           // whose avatar the camera is zoomed in on (null = behind me)
+  boardOpen: false,       // the whiteboard popup
+  activeTab: 'problem',   // 'problem' or a student's id
 };
 
 let socket = null; // kept outside the state: it isn't data to draw
+let codeTimer = 0;
 
 export const useClassroom = create((set, get) => ({
   ...initialState,
@@ -77,6 +82,48 @@ export const useClassroom = create((set, get) => ({
   chat(text) {
     const clean = text.trim().slice(0, 200);
     if (clean) get().send('chat', { text: clean });
+  },
+
+  // ---- whiteboard and code ----
+
+  // A student starts with a small program, and everyone gets to see it.
+  initMyPane() {
+    const { myId, players, send } = get();
+    if (players[myId]?.role !== 'student') return;
+    set((s) => ({ panes: { ...s.panes, [myId]: { text: STARTER, output: '', error: false } } }));
+    send('code', { code: STARTER, output: '', error: false });
+  },
+
+  openBoard(tab) {
+    const { myId, players } = get();
+    const fallback = players[myId]?.role === 'student' ? myId : 'problem';
+    set({ boardOpen: true, activeTab: tab ?? fallback, zoomId: null });
+  },
+  closeBoard() { set({ boardOpen: false }); },
+  setTab(tab) { set({ activeTab: tab }); },
+
+  editMyCode(text) {
+    const { myId, panes } = get();
+    const pane = { ...(panes[myId] ?? { output: '', error: false }), text: text.slice(0, 10_000) };
+    set({ panes: { ...panes, [myId]: pane } });
+    clearTimeout(codeTimer);
+    codeTimer = setTimeout(() => get().send('code', { code: pane.text, output: pane.output, error: pane.error }), CODE_SEND_DELAY);
+  },
+
+  setMyOutput(output, error) {
+    const { myId, panes, send } = get();
+    const pane = { ...panes[myId], output, error };
+    set({ panes: { ...panes, [myId]: pane } });
+    clearTimeout(codeTimer);
+    send('code', { code: pane.text, output, error });
+  },
+
+  postProblem(text) {
+    get().send('board', { content: { kind: 'code', code: text.slice(0, 2000), output: '' } });
+  },
+
+  spotlight(studentId) {
+    get().send('spotlight', { student_id: studentId });
   },
 
   setZoom(id) {

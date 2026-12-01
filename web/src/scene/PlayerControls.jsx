@@ -7,7 +7,7 @@ import { useClassroom } from '../store/classroom.js';
 const SPEED = 4.5;        // meters per second
 const SEND_EVERY = 0.1;   // seconds between "move" messages while walking
 
-const typing = () => ['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName);
+import { isTyping } from '../ui/keys.js';
 
 // Arrow keys walk, Space jumps. Renders nothing; it only listens and moves myTarget.
 export default function PlayerControls() {
@@ -23,7 +23,7 @@ export default function PlayerControls() {
 
   useEffect(() => {
     const down = (e) => {
-      if (typing()) return;
+      if (isTyping() || useClassroom.getState().boardOpen) return;
       if (e.key.startsWith('Arrow')) { e.preventDefault(); keys.current.add(e.key); useClassroom.getState().setZoom(null); }
       if (e.key === ' ') { e.preventDefault(); useClassroom.getState().jump(); }
     };

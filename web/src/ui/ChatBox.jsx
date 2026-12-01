@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useClassroom } from '../store/classroom.js';
+import { isTyping } from './keys.js';
 
 // The chat input. Enter (anywhere) focuses it, Enter again sends, Escape leaves it.
 export default function ChatBox() {
@@ -9,7 +10,7 @@ export default function ChatBox() {
 
   useEffect(() => {
     const onKey = (e) => {
-      if (e.key !== 'Enter' || document.activeElement?.matches('input, textarea, .cm-content')) return;
+      if (e.key !== 'Enter' || isTyping() || useClassroom.getState().boardOpen) return;
       e.preventDefault();
       input.current?.focus();
     };
