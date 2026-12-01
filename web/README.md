@@ -11,8 +11,10 @@ npm install
 npm run dev          # http://localhost:5173
 ```
 
-From step 2 on, also run the Python server (`uvicorn pycampus.app:app --reload`
+Also run the Python server in another terminal (`uvicorn pycampus.app:app --reload`
 in `server/`). Vite forwards `/ws` to it, see `vite.config.js`.
+
+`npm test` runs the client tests (Vitest).
 
 ## Layout
 
@@ -24,6 +26,15 @@ web/
     main.jsx            starts React
     App.jsx             the <Canvas> (3D) plus the HTML overlays
     styles.css          plain CSS
+    store/
+      classroom.js      Zustand store: the WebSocket, all room state, and actions (join, send)
+      handlers.js       one pure function per server message: (state, message) -> changes
+      handlers.test.js  tests for those functions
+    ui/
+      JoinScreen.jsx    nickname + Student/Professor (disabled while a professor is in)
+      Hud.jsx           who's here, your role, your Bevo, the keys
+      Log.jsx           chat and join/leave lines
+      Notice.jsx        short messages like "That seat is taken."
     scene/
       layout.js         positions of desks, the 20 seats, the board (matches the server)
       Classroom.jsx     puts the room together
@@ -32,12 +43,13 @@ web/
       Chair.jsx         a clickable seat (R3F pointer events)
       Whiteboard.jsx    the board, drawn on a canvas texture
       IdleCamera.jsx    the slow camera drift before you join
+      bevo.js           the 15 Bevo avatars (copied from the root bevo.js)
 ```
 
 ## Plan
 
 1. [x] Vite + R3F room
-2. [ ] Join screen + WebSocket store
+2. [x] Join screen + WebSocket store
 3. [ ] Avatars and movement
 4. [ ] Chat, hand, seats
 5. [ ] Whiteboard, editor, Pyodide
