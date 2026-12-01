@@ -123,6 +123,7 @@
 <script type="importmap">{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.min.js" } }</script>
 <script type="module">
 import * as THREE from 'three';
+import { BEVOS, makeBevo, setHandRaised, updateBevo, bevoIndexFor } from './bevo.js';
 
 // ================= Config =================
 // Supabase Realtime syncs the classroom when hosted (e.g. Vercel). The anon / publishable key is public by design.
@@ -217,28 +218,12 @@ const players = new Map(); // id -> view
 const labels = $('labels');
 const pickables = [];
 
+const avatarIndex = (meta) => (Number.isInteger(meta.avatar) && meta.avatar >= 0 && meta.avatar < BEVOS.length ? meta.avatar : bevoIndexFor(meta.id));
+
 function makeAvatar(meta) {
-  const group = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.3, 0.6, 4, 10), mat(new THREE.Color(meta.color)));
-  body.position.y = 0.65;
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.27, 16, 12), mat(0xf1c9a0));
-  head.position.y = 1.42;
-  for (const sx of [-0.09, 0.09]) {
-    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.035, 6, 6), new THREE.MeshBasicMaterial({ color: 0x111111 }));
-    eye.position.set(sx, 1.47, 0.24); group.add(eye);
-  }
-  const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.07, 0.45, 3, 6), mat(new THREE.Color(meta.color)));
-  arm.position.set(0.34, 1.55, 0); arm.rotation.z = 0.15; arm.visible = false;
-  group.add(body, head, arm);
-  if (meta.role === 'professor') { // mortarboard hat
-    const cap = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.05, 0.62), mat(0x111111));
-    cap.position.y = 1.7; cap.rotation.y = Math.PI / 4;
-    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.14, 12), mat(0x111111));
-    crown.position.y = 1.62;
-    group.add(cap, crown);
-  }
-  body.userData.id = head.userData.id = meta.id;
-  pickables.push(body, head);
+  const av = makeBevo(avatarIndex(meta), { professor: meta.role === 'professor' });
+  const group = av.root;
+  for (const m of av.pickables) { m.userData.id = meta.id; pickables.push(m); }
   scene.add(group);
 
   const tag = document.createElement('div'); tag.className = 'tag';
@@ -250,7 +235,7 @@ function makeAvatar(meta) {
   labels.appendChild(tag);
   const seat = meta.seat != null ? seats[meta.seat] : null;
   const start = seat ? { x: seat.x, z: seat.z, ry: Math.PI } : { x: meta.x, z: meta.z, ry: meta.ry };
-  const view = { group, tag, nameEl, handEl, arm, bubbleEl: null, bubbleTimer: 0, target: start, meta, bob: 0, role: meta.role };
+  const view = { group, av, tag, nameEl, handEl, bubbleEl: null, bubbleTimer: 0, target: start, meta, bob: 0, role: meta.role };
   players.set(meta.id, view);
   group.position.set(start.x, 0, start.z);
   group.rotation.y = start.ry;
@@ -263,7 +248,7 @@ function updateAvatar(view, meta) {
   view.nameEl.textContent = meta.name;
   if (meta.role === 'professor') { const b = document.createElement('span'); b.className = 'prof'; b.textContent = 'Prof.'; view.nameEl.appendChild(b); }
   view.handEl.style.display = meta.hand ? '' : 'none';
-  view.arm.visible = !!meta.hand;
+  setHandRaised(view.av, !!meta.hand);
 }
 
 function removeAvatar(id) {
@@ -338,7 +323,7 @@ function onPresence() {
   for (const p of list) {
     let v = players.get(p.id);
     const meta = p.id === MY_ID ? me : p;
-    if (v && v.role !== meta.role) { removeAvatar(p.id); v = null; } // rebuild to add/remove the hat
+    if (v && (v.role !== meta.role || avatarIndex(v.meta) !== avatarIndex(meta))) { removeAvatar(p.id); v = null; } // rebuild to add/remove the hat
     if (!v) {
       makeAvatar(meta);
       if (p.id !== MY_ID) logSys(`${p.name} is here${p.role === 'professor' ? ' (professor)' : ''}`);
@@ -368,12 +353,20 @@ function track() { if (me && ch) ch.track({ ...me }); }
 const send = (event, payload) => ch && ch.send({ type: 'broadcast', event, payload: { ...payload, id: MY_ID } });
 const STARTER = '# Write your Python here\nprint("Hello, class!")\n';
 
+// A random Bevo, preferring one nobody in the room is using yet.
+function pickAvatar() {
+  const used = new Set(ch ? readPresence().map(avatarIndex) : []);
+  const free = BEVOS.map((_, i) => i).filter((i) => !used.has(i));
+  const pool = free.length ? free : BEVOS.map((_, i) => i);
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
 function join(role) {
   if (me || !ch) return;
   const angle = Math.random() * Math.PI;
   me = {
     id: MY_ID, name: ($('nameInput').value.trim() || 'Guest').slice(0, 16), role, at: Date.now(),
-    color: `hsl(${Math.floor(Math.random() * 360)}, 60%, 55%)`,
+    avatar: pickAvatar(),
     x: Math.cos(angle) * 3, z: 6.3 + Math.sin(angle), ry: Math.PI, seat: null, hand: false,
   };
   $('joinMsg').textContent = 'Joining…';
@@ -487,6 +480,7 @@ function refreshUI() {
   const line1 = document.createElement('div');
   line1.innerHTML = `<b>${roster.length}</b>/10 in class · You are <b>${isProfessor() ? 'the professor' : 'a student'}</b> · Professor: `;
   line1.appendChild(document.createTextNode(professorId ? nameOf(professorId) : 'none yet'));
+  line1.appendChild(document.createTextNode(` · Your Bevo: ${BEVOS[avatarIndex(me)].name}`));
   const line2 = document.createElement('div');
   line2.textContent = isProfessor()
     ? 'Arrows: walk · Click a chair: sit · Enter: chat · B: board (post a problem, spotlight a student)'
@@ -770,7 +764,8 @@ function animate() {
     let dr = tg.ry - g.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr));
     g.rotation.y += dr * (1 - Math.exp(-14 * dt));
     v.bob = moving && !seated ? v.bob + dt * 12 : v.bob * 0.85;
-    g.position.y = seated ? -0.18 : Math.abs(Math.sin(v.bob)) * 0.07;
+    g.position.y = 0;
+    updateBevo(v.av, { dt, t, moving: moving && !seated, seated, bob: v.bob });
   }
   // Camera: behind me, facing the whiteboard; or close to someone I clicked.
   const focus = players.get(zoomId) || mine;

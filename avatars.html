@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bevo Avatars</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #2a2f3a; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  h1 { position: fixed; top: 10px; left: 0; right: 0; margin: 0; text-align: center; color: #fff; font-size: 20px; }
+  #labels div { position: fixed; transform: translate(-50%, 0); color: #fff; background: rgba(0,0,0,.55); padding: 2px 8px; border-radius: 10px; font-size: 13px; white-space: nowrap; }
+</style>
+</head>
+<body>
+<h1>Bevo avatars: one is picked at random when you join</h1>
+<div id="labels"></div>
+<script type="importmap">{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.min.js" } }</script>
+<script type="module">
+import * as THREE from 'three';
+import { BEVOS, makeBevo, updateBevo } from './bevo.js';
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+document.body.prepend(renderer.domElement);
+renderer.setClearColor(0x2a2f3a);
+// Each Bevo stands at the origin of its own scene and is drawn into its own grid cell.
+const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 50);
+camera.position.set(1.9, 1.7, 3.6); camera.lookAt(0, 0.88, 0);
+const prof = new URLSearchParams(location.search).has('prof');
+const spin = !new URLSearchParams(location.search).has('still');
+const items = BEVOS.map((b, i) => {
+  const s = new THREE.Scene();
+  s.add(new THREE.HemisphereLight(0xfff4e0, 0x404050, 1.1));
+  const light = new THREE.DirectionalLight(0xffffff, 0.9); light.position.set(6, 12, 6); s.add(light);
+  const av = makeBevo(i, { professor: prof }); s.add(av.root);
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(1.1, 32), new THREE.MeshLambertMaterial({ color: 0x9b7a52 }));
+  floor.rotation.x = -Math.PI / 2; floor.position.y = -0.001; s.add(floor);
+  const label = document.createElement('div'); label.textContent = `${i + 1}. ${b.name}`; document.getElementById('labels').appendChild(label);
+  return { av, scene: s, label };
+});
+renderer.setScissorTest(true);
+function layout() {
+  renderer.setSize(innerWidth, innerHeight);
+  const cols = innerWidth < 700 ? 3 : 5, rows = Math.ceil(items.length / cols), top = 44;
+  const w = innerWidth / cols, h = (innerHeight - top) / rows;
+  items.forEach((it, i) => {
+    it.cell = { x: (i % cols) * w, y: innerHeight - top - (Math.floor(i / cols) + 1) * h, w, h };
+    it.label.style.left = it.cell.x + w / 2 + 'px'; it.label.style.top = innerHeight - it.cell.y - 26 + 'px';
+  });
+}
+addEventListener('resize', layout); layout();
+const clock = new THREE.Clock();
+function frame() {
+  requestAnimationFrame(frame);
+  const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+  for (const it of items) {
+    if (spin) it.av.root.rotation.y = Math.sin(t * 0.6) * 0.7;
+    updateBevo(it.av, { dt, t });
+    const { x, y, w, h } = it.cell;
+    renderer.setViewport(x, y, w, h); renderer.setScissor(x, y, w, h);
+    camera.aspect = w / h; camera.updateProjectionMatrix();
+    renderer.render(it.scene, camera);
+  }
+}
+frame();
+</script>
+</body>
+</html>

@@ -15,6 +15,11 @@ const PAGE = fs
   .readFileSync(path.join(__dirname, 'index.html'), 'utf8')
   .replace('<head>', '<head><script>window.LOCAL_RELAY = true;</script>');
 
+const STATIC = { // extra files the page loads
+  '/bevo.js': ['bevo.js', 'text/javascript; charset=utf-8'],
+  '/avatars.html': ['avatars.html', 'text/html; charset=utf-8'],
+};
+
 const clients = new Map(); // id -> SSE response
 const presence = {}; // id -> [meta]
 
@@ -34,6 +39,12 @@ const server = http.createServer((req, res) => {
   if (req.method === 'GET' && url.pathname === '/') {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
     return res.end(PAGE);
+  }
+
+  if (req.method === 'GET' && STATIC[url.pathname]) {
+    const [file, type] = STATIC[url.pathname];
+    res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-cache' });
+    return res.end(fs.readFileSync(path.join(__dirname, file)));
   }
 
   if (req.method === 'GET' && url.pathname === '/events') {
