@@ -19,7 +19,7 @@ from .actions import Action
 from .board import BoardContent, Whiteboard
 from .chat import Chat, ChatMessage
 from .errors import (
-    InvalidName, InvalidSeat, InvalidSpotlight, NotAllowed, NotInRoom, ProfessorTaken, RoomFull,
+    AlreadyJoined, InvalidName, InvalidSeat, InvalidSpotlight, NotAllowed, NotInRoom, ProfessorTaken, RoomFull,
 )
 from .player import Player
 from .position import Position
@@ -78,8 +78,15 @@ class Room:
 
     # ---------------------------------------------------------------- lobby
 
-    def join(self, name: str, role_name: str) -> Player:
-        """Add a person. Raises RoomFull, ProfessorTaken, InvalidName or UnknownRole."""
+    def join(self, name: str, role_name: str, player_id: str | None = None) -> Player:
+        """Add a person. Raises RoomFull, ProfessorTaken, InvalidName, UnknownRole
+        or AlreadyJoined.
+
+        The server passes its connection id as player_id, so one WebSocket
+        connection is one player.
+        """
+        if player_id is not None and player_id in self._players:
+            raise AlreadyJoined("you are already in the room")
         name = name.strip()
         if not name or len(name) > self.MAX_NAME:
             raise InvalidName(f"names are 1 to {self.MAX_NAME} characters")
@@ -88,7 +95,7 @@ class Room:
             raise RoomFull(f"the classroom is full ({self.MAX_PLAYERS} people)")
         if role.name == "professor" and self._professor() is not None:
             raise ProfessorTaken("there is already a professor")
-        player = Player(name, role, position=self.SPAWN)
+        player = Player(name, role, position=self.SPAWN, player_id=player_id)
         self._players[player.id] = player
         return player
 

@@ -30,6 +30,11 @@ server/
       board.py       Whiteboard, BoardContent (abstract), CodeContent
       chat.py        Chat (keeps the last 50), ChatMessage
       errors.py      DomainError and the rule errors
+    protocol/        the JSON on the wire (Pydantic), no networking
+      client_messages.py  browser -> server: Join, Move, Sit, SendChat, ... each with handle()
+      server_messages.py  server -> browser: Welcome, PlayerMoved, SeatChanged, Error, ...
+      outgoing.py         Outgoing(message, to) and Audience: SENDER, OTHERS, EVERYONE
+      dispatcher.py       Dispatcher: parse -> msg.handle(room, sender) -> catch errors
   tests/             pytest
 ```
 
@@ -37,6 +42,6 @@ server/
 
 1. [x] Domain: `Action`, `Role`, `Student`, `Professor`, `Position`, `Avatar`, `CodePad`, `Player`, `Seat`
 2. [x] Domain: `Room`, `Whiteboard`, `BoardContent`, `Chat`
-3. [ ] Protocol: Pydantic messages and the `Dispatcher`
+3. [x] Protocol: Pydantic messages and the `Dispatcher`
 4. [ ] FastAPI `/ws` endpoint and `ConnectionManager`
 5. [ ] Switch the browser client from Supabase to the WebSocket server

@@ -3,7 +3,7 @@ name = "pycampus-server"
 version = "0.1.0"
 description = "Python backend for the Py Campus 3D classroom"
 requires-python = ">=3.10"
-dependencies = []
+dependencies = ["pydantic>=2.7"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]

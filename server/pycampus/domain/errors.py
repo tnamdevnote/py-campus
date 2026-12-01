@@ -57,3 +57,7 @@ class InvalidSpotlight(DomainError):
 
 class BoardTooLong(DomainError):
     code = "board_too_long"
+
+
+class AlreadyJoined(DomainError):
+    code = "already_joined"
