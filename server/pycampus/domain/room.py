@@ -76,7 +76,7 @@ class Room:
     SEAT_COUNT = 24
     MAX_PLAYERS = SEAT_COUNT + 1  # every student gets a chair, plus the professor
     MAX_NAME = 16
-    SPAWN = Position(0.0, 0.0, 5.0, 3.14159)
+    SPAWN = Position(4.55, 0.0, -5.4, 0.0)  # at the door; must match SPAWN in layout.js
 
     def __init__(self, bounds: Bounds | None = None) -> None:
         self.bounds = bounds or Bounds()

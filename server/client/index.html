@@ -334,9 +334,8 @@ function enterRoom() {
   $('join').classList.add('hidden');
   for (const id of ['hud', 'chat', 'actions', 'log']) $(id).classList.remove('hidden');
   for (const p of roster) makeAvatar(p);
-  // Everyone spawns at the same spot, so step to a random place near the back.
-  const angle = Math.random() * Math.PI;
-  const spot = { x: Math.cos(angle) * 3, z: 5.0 + Math.sin(angle) * 0.5, ry: Math.PI };
+  // Everyone comes in through the door; step just inside it.
+  const spot = { x: 4.3 + Math.random() * 0.5, z: -5.2 + Math.random() * 0.6, ry: 0 };
   Object.assign(me, spot);
   players.get(MY_ID).target = { ...spot };
   send('move', { position: spot });
