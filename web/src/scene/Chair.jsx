@@ -7,7 +7,7 @@ export default function Chair({ seat, onClick, taken = false }) {
   const color = hovered && !taken ? '#5b8fe0' : '#8b929b'; // gray mesh chairs; taken ones don't light up
 
   const handlers = {
-    onClick: (e) => { e.stopPropagation(); onClick?.(seat.index); },
+    onClick: (e) => { e.stopPropagation(); if (e.delta < 6) onClick?.(seat.index); }, // a drag isn't a click
     onPointerOver: (e) => { e.stopPropagation(); if (taken || !onClick) return; setHovered(true); document.body.style.cursor = 'pointer'; },
     onPointerOut: () => { setHovered(false); document.body.style.cursor = ''; },
   };

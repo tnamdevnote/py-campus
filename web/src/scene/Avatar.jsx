@@ -84,7 +84,7 @@ export default function Avatar({ id }) {
 
   return (
     <group ref={group}>
-      <primitive object={av.root} onClick={(e) => { e.stopPropagation(); setZoom(id); }} />
+      <primitive object={av.root} onClick={(e) => { e.stopPropagation(); if (e.delta < 6) setZoom(id); }} />
       <Html position={[0, 1.85, 0]} center={false} className="tag-anchor" zIndexRange={[10, 0]}>
         <div className="tag">
           {bubble && <div className="bubble">{bubble}</div>}

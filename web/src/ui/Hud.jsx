@@ -17,8 +17,8 @@ export default function Hud() {
       </div>
       <div>
         {isProf
-          ? 'Arrows: walk · Space: jump · Enter: chat · B: board (post a problem, spotlight a student)'
-          : 'Arrows: walk · Space: jump · Click a chair: sit · Enter: chat · H: raise hand · B: board (your code)'}
+          ? 'Arrows: walk · Space: jump · Enter: chat · B: board (post a problem, spotlight a student) · Drag: turn view · Scroll: zoom · C: reset view'
+          : 'Arrows: walk · Space: jump · Click a chair: sit · Enter: chat · H: raise hand · B: board (your code) · Drag: turn view · Scroll: zoom · C: reset view'}
       </div>
     </div>
   );

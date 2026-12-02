@@ -74,7 +74,7 @@ export default function Whiteboard({ onClick }) {
         <boxGeometry args={[BOARD.w + 0.4, BOARD.h + 0.16, 0.1]} />
         <meshLambertMaterial color="#7a7f8a" />
       </mesh>
-      <mesh position-z={0.12} onClick={onClick && ((e) => { e.stopPropagation(); onClick(); })}>
+      <mesh position-z={0.12} onClick={onClick && ((e) => { e.stopPropagation(); if (e.delta < 6) onClick(); })}>
         <planeGeometry args={[BOARD.w, BOARD.h]} />
         <meshBasicMaterial map={texture} toneMapped={false} />
       </mesh>
