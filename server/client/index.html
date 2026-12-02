@@ -181,9 +181,9 @@ function box(w, h, d, color, x, y, z) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(color));
   m.position.set(x, y, z); scene.add(m); return m;
 }
-box(1.2, 1.0, 0.7, 0x2b2d31, -3.7, 0.5, -5.75); // teacher's stand
-box(0.55, 0.36, 0.04, 0x111214, -3.9, 1.55, -5.83); // its monitor
-solids.push({ x: -3.7, z: -5.75, hw: 0.6, hd: 0.35 });
+box(1.2, 1.0, 0.7, 0x2b2d31, -3.7, 0.5, -4.6); // teacher's stand
+box(0.55, 0.36, 0.04, 0x111214, -3.9, 1.55, -4.68); // its monitor
+solids.push({ x: -3.7, z: -4.6, hw: 0.6, hd: 0.35 });
 box(1.4, 0.05, 0.6, 0xe4e4e0, 3.2, 0.78, -6.05); // side table
 solids.push({ x: 3.2, z: -6.05, hw: 0.7, hd: 0.3 });
 
@@ -708,7 +708,7 @@ let lastSent = 0, moveDirty = false;
 const SPEED = 4.5;
 function collide(x, z) {
   x = Math.max(-ROOM.w / 2 + 0.5, Math.min(ROOM.w / 2 - 0.5, x));
-  z = Math.max(-ROOM.d / 2 + 1, Math.min(ROOM.d / 2 - 0.5, z));
+  z = Math.max(-ROOM.d / 2 + 0.4, Math.min(ROOM.d / 2 - 0.5, z));
   for (const b of solids) {
     const dx = x - b.x, dz = z - b.z, px = b.hw + 0.3 - Math.abs(dx), pz = b.hd + 0.3 - Math.abs(dz);
     if (px > 0 && pz > 0) { if (px < pz) x += Math.sign(dx || 1) * px; else z += Math.sign(dz || 1) * pz; }

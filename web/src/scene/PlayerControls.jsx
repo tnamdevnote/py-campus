@@ -61,6 +61,10 @@ export default function PlayerControls() {
       const [x, z] = collide(myTarget.x + (dx / len) * step, myTarget.z + (dz / len) * step);
       Object.assign(myTarget, { x, z, ry: Math.atan2(dx, dz) });
       st.dirty = true;
+    } else {
+      // Landing on a table (or someone's move pushing me into one) slides me off it.
+      const [x, z] = collide(myTarget.x, myTarget.z);
+      if (x !== myTarget.x || z !== myTarget.z) { Object.assign(myTarget, { x, z }); st.dirty = true; }
     }
     if (st.dirty && t - st.last > SEND_EVERY) {
       send('move', { position: { ...myTarget } });

@@ -34,7 +34,7 @@ class Bounds:
 
     min_x: float = -5.0
     max_x: float = 5.0
-    min_z: float = -5.5
+    min_z: float = -6.1
     max_z: float = 6.0
 
     def clamp(self, pos: Position) -> Position:

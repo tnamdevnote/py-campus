@@ -3,10 +3,10 @@ import { useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import { makeBevo, setHandRaised, updateBevo } from './bevo.js';
 import { SEATS } from './layout.js';
-import { avatarGroups, myTarget } from './movement.js';
+import { avatarGroups, myHop, myTarget } from './movement.js';
 import { useClassroom } from '../store/classroom.js';
 
-const JUMP_TIME = 0.45, JUMP_HEIGHT = 0.8;
+const JUMP_TIME = 0.75, JUMP_HEIGHT = 1.5; // high and long enough to clear a table
 const BUBBLE_MS = 5000;
 
 // The latest chat line from this person, shown for 5 seconds.
@@ -78,6 +78,7 @@ export default function Avatar({ id }) {
       if (f >= 1) a.jumpAt = 0; else hop = Math.sin(f * Math.PI) * JUMP_HEIGHT;
     }
     g.position.y = hop;
+    if (isMe) myHop.height = hop;
     a.bob = moving && !seated ? a.bob + dt * 12 : a.bob * 0.85;
     updateBevo(av, { dt, t, moving: moving && !seated, seated, bob: a.bob });
   });
