@@ -89,7 +89,8 @@ def test_leaving_tells_others_and_frees_professor(client):
         with client.websocket_connect("/ws") as prof:
             prof.receive_json()
             prof_id = join(prof, "Prof", "professor")["you"]
-            ana.receive_json(), ana.receive_json()          # player_joined, lobby
+            for _ in range(4):  # player_joined, board_changed (warm-up question), spotlight_changed, lobby
+                ana.receive_json()
         assert ana.receive_json() == {"type": "player_left", "player_id": prof_id}
         assert ana.receive_json()["professor_taken"] is False
 

@@ -9,9 +9,10 @@ const W = 1280, H = 560;
 function wrapLines(ctx, text, maxWidth) {
   const out = [];
   for (const para of text.split('\n')) {
-    let line = '';
-    for (const word of para.split(' ')) {
-      const next = line ? `${line} ${word}` : word;
+    const indent = para.match(/^ */)[0]; // keep code indentation
+    let line = indent;
+    for (const word of para.slice(indent.length).split(' ')) {
+      const next = line.trim() ? `${line} ${word}` : line + word;
       if (ctx.measureText(next).width > maxWidth && line) { out.push(line); line = word; } else line = next;
     }
     out.push(line);
@@ -38,7 +39,7 @@ function paint(ctx, { problem, spotName, pane, hasProfessor, joined }) {
       pane.output.trimEnd().split('\n').slice(-2).forEach((l, i) => ctx.fillText('> ' + l.slice(0, 60), 40, H - 70 + i * 38));
     }
   } else {
-    ctx.fillStyle = '#222'; ctx.font = '40px system-ui, sans-serif';
+    ctx.fillStyle = '#222'; ctx.font = '36px ui-monospace, Menlo, Consolas, monospace'; // monospace so code lines up
     const text = problem || (hasProfessor ? 'Waiting for the professor to post a problem…' : 'No professor yet. You can still write code: press B.');
     wrapLines(ctx, text, W - 80).slice(0, 9).forEach((l, i) => ctx.fillText(l, 40, 140 + i * 48));
   }

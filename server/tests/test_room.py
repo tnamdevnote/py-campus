@@ -244,7 +244,9 @@ def test_snapshot_has_everything_a_newcomer_needs(room):
     snap = room.snapshot()
     assert {p["id"] for p in snap["players"]} == {prof.id, ana.id}
     assert snap["seats"][0]["occupant"] == ana.id
-    assert snap["whiteboard"] == {"content": {"kind": "code", "code": "", "output": ""}, "spotlight": None}
+    from pycampus.domain.questions import QUESTIONS
+    assert snap["whiteboard"]["content"]["code"] in QUESTIONS   # the professor's warm-up question
+    assert snap["whiteboard"]["spotlight"] is None
     assert [m["text"] for m in snap["chat"]] == ["Welcome!"]
 
 
@@ -268,3 +270,25 @@ def test_code_pad_keeps_error_flag(room):
     ana = room.join("Ana", "student")
     room.update_code(ana, "1/0", "ZeroDivisionError", error=True)
     assert ana.code_pad.to_dict()["error"] is True
+
+
+# ------------------------------------------------------------- warm-up questions
+
+def test_professor_walking_in_puts_a_random_question_on_the_board():
+    from pycampus.domain.questions import QUESTIONS
+    import random
+    room = Room(rng=random.Random(1))
+    room.join("Ana", "student")
+    assert room.whiteboard.content.code == ""          # students alone: empty board
+    room.join("Dr. Kim", "professor")
+    assert room.whiteboard.content.code in QUESTIONS
+
+
+def test_each_session_can_get_a_different_question():
+    import random
+    seen = set()
+    for seed in range(30):
+        room = Room(rng=random.Random(seed))
+        room.join("Dr. Kim", "professor")
+        seen.add(room.whiteboard.content.code)
+    assert len(seen) > 1

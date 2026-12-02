@@ -52,11 +52,15 @@ class Join(ClientMessage):
 
     def handle(self, room, sender_id):
         player = room.join(self.name, self.role, player_id=sender_id)
-        return [
+        out = [
             Outgoing(Welcome(you=player.id, room=room.snapshot()), Audience.SENDER),
             Outgoing(PlayerJoined(player=player.to_dict()), Audience.OTHERS),
-            lobby(room),
         ]
+        if player.is_professor():
+            # The professor's arrival put a new question on the board.
+            out.append(Outgoing(BoardChanged(content=room.whiteboard.content.to_dict()), Audience.OTHERS))
+            out.append(Outgoing(SpotlightChanged(student_id=None), Audience.OTHERS))
+        return out + [lobby(room)]
 
 
 # ------------------------------------------------------------------ moving

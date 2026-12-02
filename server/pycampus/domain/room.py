@@ -13,17 +13,19 @@ Room never touches sockets or JSON. The server layer calls these methods and
 broadcasts the results.
 """
 
+import random
 from dataclasses import dataclass
 
 from .actions import Action
 from .avatar import Avatar
-from .board import BoardContent, Whiteboard
+from .board import BoardContent, CodeContent, Whiteboard
 from .chat import Chat, ChatMessage
 from .errors import (
     AlreadyJoined, InvalidName, InvalidSeat, InvalidSpotlight, NotAllowed, NotInRoom, ProfessorTaken, RoomFull,
 )
 from .player import Player
 from .position import Position
+from .questions import random_question
 from .roles import make_role
 from .seat import Seat
 
@@ -78,8 +80,9 @@ class Room:
     MAX_NAME = 16
     SPAWN = Position(4.55, 0.0, -5.4, 0.0)  # at the door; must match SPAWN in layout.js
 
-    def __init__(self, bounds: Bounds | None = None) -> None:
+    def __init__(self, bounds: Bounds | None = None, rng: random.Random | None = None) -> None:
         self.bounds = bounds or Bounds()
+        self._rng = rng or random.Random()
         self._reset()
 
     # ---------------------------------------------------------------- lobby
@@ -104,6 +107,10 @@ class Room:
         in_use = {p.avatar.variant for p in self._players.values()}
         player = Player(name, role, avatar=Avatar.random(avoid=in_use), position=self.SPAWN, player_id=player_id)
         self._players[player.id] = player
+        if player.is_professor():
+            # A new session: the professor walks in and a warm-up question goes up.
+            self._whiteboard.write(CodeContent(random_question(self._rng)))
+            self._whiteboard.spotlight(None)
         return player
 
     def leave(self, player_id: str) -> Player | None:

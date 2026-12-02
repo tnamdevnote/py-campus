@@ -196,3 +196,11 @@ def test_server_messages_serialize_with_type():
 def test_code_error_flag_is_relayed(joined):
     out = only(send(joined, "ana", type="code", code="1/0", output="ZeroDivisionError", error=True))
     assert out.message.error is True
+
+
+def test_professor_joining_shows_the_question_to_everyone(d, room):
+    send(d, "ana", type="join", name="Ana", role="student")
+    out = send(d, "prof", type="join", name="Dr. Kim", role="professor")
+    board = [o for o in out if o.message.type == "board_changed"]
+    assert len(board) == 1 and board[0].to.name == "OTHERS"
+    assert board[0].message.content["code"] == room.whiteboard.content.code != ""
