@@ -4,7 +4,7 @@ import { useState } from 'react';
 // (onClick, onPointerOver), so there is no manual raycasting.
 export default function Chair({ seat, onClick, taken = false }) {
   const [hovered, setHovered] = useState(false);
-  const color = hovered && !taken ? '#5b8fe0' : '#3d6fb6'; // taken chairs don't light up
+  const color = hovered && !taken ? '#5b8fe0' : '#8b929b'; // gray mesh chairs; taken ones don't light up
 
   const handlers = {
     onClick: (e) => { e.stopPropagation(); onClick?.(seat.index); },
@@ -22,9 +22,9 @@ export default function Chair({ seat, onClick, taken = false }) {
         <boxGeometry args={[0.6, 0.6, 0.08]} />
         <meshLambertMaterial color={color} />
       </mesh>
-      <mesh position-y={0.23}>
-        <cylinderGeometry args={[0.04, 0.04, 0.46]} />
-        <meshLambertMaterial color="#444444" />
+      <mesh position-y={0.24}>
+        <cylinderGeometry args={[0.03, 0.03, 0.46]} />
+        <meshLambertMaterial color="#3a3d42" />
       </mesh>
     </group>
   );

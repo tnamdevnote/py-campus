@@ -117,7 +117,7 @@ def test_permission_errors_come_from_room(joined):
 def test_move_goes_to_others_and_is_clamped(joined):
     out = only(send(joined, "ana", type="move", position={"x": 99, "z": 0}))
     assert isinstance(out.message, PlayerMoved) and out.to is Audience.OTHERS
-    assert out.message.position["x"] == 9.5
+    assert out.message.position["x"] == 5.0
 
 
 def test_move_while_seated_also_announces_standing(joined):

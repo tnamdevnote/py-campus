@@ -12,7 +12,7 @@ export const MAX_LOG = 40;
 
 const ERRORS = {
   professor_taken: 'Someone else is already the professor.',
-  room_full: 'The classroom is full (10 people). Try again soon.',
+  room_full: 'The classroom is full (17 people). Try again soon.',
   seat_taken: 'That seat is taken.',
   invalid_name: 'Pick a nickname with 1 to 16 characters.',
 };

@@ -6,8 +6,8 @@ import { useFrame } from '@react-three/fiber';
 export default function IdleCamera() {
   useFrame(({ camera, clock }) => {
     const t = clock.elapsedTime;
-    camera.position.set(Math.sin(t * 0.15) * 3, 5, 8.5);
-    camera.lookAt(0, 1.8, -5);
+    camera.position.set(Math.sin(t * 0.15) * 2.5, 4.2, 7.5);
+    camera.lookAt(0, 1.4, -3);
   });
   return null;
 }

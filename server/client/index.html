@@ -147,35 +147,33 @@ const sun = new THREE.DirectionalLight(0xffffff, 0.9);
 sun.position.set(6, 12, 6);
 scene.add(sun);
 
-const ROOM = { w: 20, d: 18, h: 4.2 }; // x: -10..10, z: -9..9
+const ROOM = { w: 11, d: 11, h: 3.6 }; // x: -5.5..5.5, z: -5.5..5.5 (same as web/src/scene/layout.js)
 const mat = (c) => new THREE.MeshLambertMaterial({ color: c });
-const floor = new THREE.Mesh(new THREE.PlaneGeometry(ROOM.w, ROOM.d), mat(0x9b7a52));
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(ROOM.w, ROOM.d), mat(0x4b4741));
 floor.rotation.x = -Math.PI / 2;
 scene.add(floor);
-const wallMat = mat(0xe8e2d4);
-function wall(w, x, z, ry) {
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, ROOM.h), wallMat);
-  m.position.set(x, ROOM.h / 2, z); m.rotation.y = ry; scene.add(m);
+function plane(w, h, color, x, y, z, ry, basic = false) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), basic ? new THREE.MeshBasicMaterial({ color }) : mat(color));
+  m.position.set(x, y, z); m.rotation.y = ry; scene.add(m); return m;
 }
-wall(ROOM.w, 0, -ROOM.d / 2, 0);
-wall(ROOM.d, -ROOM.w / 2, 0, Math.PI / 2);
-wall(ROOM.d, ROOM.w / 2, 0, -Math.PI / 2);
-for (const z of [-4, 1, 6]) { // windows
-  const win = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.6), new THREE.MeshBasicMaterial({ color: 0x9fd3ff }));
-  win.position.set(ROOM.w / 2 - 0.01, 2.3, z); win.rotation.y = -Math.PI / 2; scene.add(win);
-}
+plane(ROOM.w, ROOM.h, 0xecebe6, 0, ROOM.h / 2, -ROOM.d / 2, 0);
+plane(ROOM.d, ROOM.h, 0xecebe6, -ROOM.w / 2, ROOM.h / 2, 0, Math.PI / 2);
+plane(ROOM.d, ROOM.h, 0xecebe6, ROOM.w / 2, ROOM.h / 2, 0, -Math.PI / 2);
+plane(ROOM.d * 0.75, 2.4, 0xd9884a, -ROOM.w / 2 + 0.01, 1.2, -ROOM.d / 2 + ROOM.d * 0.375, Math.PI / 2); // orange wall
+for (const z of [-3.6, -1.2, 1.2]) plane(2.2, 0.9, 0xbcd9ef, -ROOM.w / 2 + 0.02, 2.95, z, Math.PI / 2, true); // high windows
+plane(1.0, 2.2, 0xc08a3e, 4.55, 1.1, -ROOM.d / 2 + 0.02, 0); // door
 
-// Whiteboard with a live canvas texture
+// Projector screen with a live canvas texture
 const boardCanvas = document.createElement('canvas');
 boardCanvas.width = 1280; boardCanvas.height = 560;
 const bctx = boardCanvas.getContext('2d');
 const boardTex = new THREE.CanvasTexture(boardCanvas);
 boardTex.colorSpace = THREE.SRGBColorSpace;
-const boardFrame = new THREE.Mesh(new THREE.BoxGeometry(9.4, 4.1, 0.1), mat(0x7a7f8a));
-boardFrame.position.set(0, 2.25, -ROOM.d / 2 + 0.06);
+const boardFrame = new THREE.Mesh(new THREE.BoxGeometry(6.0, 2.6, 0.1), mat(0x7a7f8a));
+boardFrame.position.set(0, 1.95, -ROOM.d / 2 + 0.06);
 scene.add(boardFrame);
-const boardMesh = new THREE.Mesh(new THREE.PlaneGeometry(9, 3.94), new THREE.MeshBasicMaterial({ map: boardTex }));
-boardMesh.position.set(0, 2.25, -ROOM.d / 2 + 0.12);
+const boardMesh = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 2.45), new THREE.MeshBasicMaterial({ map: boardTex }));
+boardMesh.position.set(0, 1.95, -ROOM.d / 2 + 0.12);
 scene.add(boardMesh);
 
 const solids = []; // { x, z, hw, hd } boxes for collision
@@ -183,31 +181,38 @@ function box(w, h, d, color, x, y, z) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(color));
   m.position.set(x, y, z); scene.add(m); return m;
 }
-box(3, 0.9, 1.1, 0x5d4128, 0, 0.45, -6.2); // professor desk
-solids.push({ x: 0, z: -6.2, hw: 1.5, hd: 0.55 });
+box(1.2, 1.0, 0.7, 0x2b2d31, -3.7, 0.5, -4.75); // teacher's stand
+box(0.55, 0.36, 0.04, 0x111214, -3.9, 1.55, -4.83); // its monitor
+solids.push({ x: -3.7, z: -4.75, hw: 0.6, hd: 0.35 });
+box(1.4, 0.05, 0.6, 0xe4e4e0, 3.2, 0.78, -5.05); // side table
+solids.push({ x: 3.2, z: -5.05, hw: 0.7, hd: 0.3 });
 
-// Student desks + chairs (the seats)
+// Two rows of 4 tables, 2 chairs per table (the seats)
 const seats = [];
 const chairMeshes = [];
-// 20 seats, in the same order as default_seats() in server/pycampus/domain/room.py
-[-3.6, -1.4, 0.8, 3.0].forEach((z) => [-6.4, -3.2, 0, 3.2, 6.4].forEach((x) => {
-  box(1.6, 0.08, 0.9, 0xc8a26b, x, 0.78, z);
-  for (const [lx, lz] of [[-0.7, -0.35], [0.7, -0.35], [-0.7, 0.35], [0.7, 0.35]]) box(0.08, 0.76, 0.08, 0x444444, x + lx, 0.38, z + lz);
-  solids.push({ x, z, hw: 0.8, hd: 0.45 });
-  const cz = z + 0.95, index = seats.length;
-  const chair = new THREE.Group();
-  const seatTop = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.08, 0.55), mat(0x3d6fb6));
-  seatTop.position.y = 0.48;
-  const back = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.6, 0.08), mat(0x3d6fb6));
-  back.position.set(0, 0.8, 0.26);
-  const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.46), mat(0x444444));
-  leg.position.y = 0.23;
-  chair.add(seatTop, back, leg);
-  chair.position.set(x, 0, cz);
-  for (const c of chair.children) { c.userData.seat = index; chairMeshes.push(c); }
-  scene.add(chair);
-  seats.push({ index, x, z: cz });
-}));
+// 16 seats, in the same order as default_seats() in server/pycampus/domain/room.py
+[-1.6, 1.0].forEach((z) => {
+  solids.push({ x: 0, z, hw: 3.8, hd: 0.3 });
+  [-2.85, -0.95, 0.95, 2.85].forEach((tx) => {
+    box(1.9, 0.05, 0.6, 0xd8ccb4, tx, 0.76, z);
+    for (const lx of [-0.83, 0.83]) box(0.06, 0.73, 0.06, 0x6f747b, tx + lx, 0.365, z);
+    for (const dx of [-0.47, 0.47]) {
+      const x = Math.round((tx + dx) * 100) / 100, cz = Math.round((z + 0.6) * 100) / 100, index = seats.length;
+      const chair = new THREE.Group();
+      const seatTop = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.08, 0.55), mat(0x8b929b));
+      seatTop.position.y = 0.48;
+      const back = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.6, 0.08), mat(0x8b929b));
+      back.position.set(0, 0.8, 0.26);
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.46), mat(0x3a3d42));
+      leg.position.y = 0.24;
+      chair.add(seatTop, back, leg);
+      chair.position.set(x, 0, cz);
+      for (const c of chair.children) { c.userData.seat = index; chairMeshes.push(c); }
+      scene.add(chair);
+      seats.push({ index, x, z: cz });
+    }
+  });
+});
 
 // ================= Avatars =================
 const players = new Map(); // id -> view
@@ -331,7 +336,7 @@ function enterRoom() {
   for (const p of roster) makeAvatar(p);
   // Everyone spawns at the same spot, so step to a random place near the back.
   const angle = Math.random() * Math.PI;
-  const spot = { x: Math.cos(angle) * 3, z: 6.3 + Math.sin(angle), ry: Math.PI };
+  const spot = { x: Math.cos(angle) * 3, z: 4.0 + Math.sin(angle) * 0.5, ry: Math.PI };
   Object.assign(me, spot);
   players.get(MY_ID).target = { ...spot };
   send('move', { position: spot });
@@ -759,7 +764,7 @@ function animate() {
     const c = 1 - Math.exp(-4 * dt);
     camera.position.lerp(camGoal, c); look.lerp(lookGoal, c); camera.lookAt(look);
   } else {
-    camera.position.set(Math.sin(t * 0.15) * 3, 5, 8.5); camera.lookAt(0, 1.8, -5);
+    camera.position.set(Math.sin(t * 0.15) * 2.5, 4.2, 7.5); camera.lookAt(0, 1.4, -3);
   }
   renderer.render(scene, camera);
   for (const v of players.values()) {

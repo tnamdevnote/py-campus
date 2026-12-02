@@ -6,7 +6,7 @@
 import { create } from 'zustand';
 import { applyMessage } from './handlers.js';
 
-const MAX_PLAYERS = 10;
+const MAX_PLAYERS = 17; // 16 chairs + the professor, same as the server
 const STARTER = '# Write your Python here\nprint("Hello, class!")\n';
 const CODE_SEND_DELAY = 120; // ms: send code after a short pause in typing, not on every key
 

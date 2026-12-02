@@ -2,10 +2,10 @@
 // Changing React state 60 times a second would re-render components 60 times
 // a second; mutating these plain objects inside useFrame costs nothing.
 
-import { ROOM, SOLIDS } from './layout.js';
+import { ROOM, SOLIDS, SPAWN_Z } from './layout.js';
 
 // Where I want to be. The keyboard changes it; my avatar walks to it.
-export const myTarget = { x: 0, z: 7, ry: Math.PI };
+export const myTarget = { x: 0, z: SPAWN_Z, ry: Math.PI };
 
 // id -> THREE.Group of each avatar, so the camera can follow one.
 export const avatarGroups = new Map();

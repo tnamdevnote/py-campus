@@ -1,6 +1,6 @@
 import Room from './Room.jsx';
 import Whiteboard from './Whiteboard.jsx';
-import { Desk, ProfessorDesk } from './Furniture.jsx';
+import { Desk, ProfessorDesk, SideTable } from './Furniture.jsx';
 import Chair from './Chair.jsx';
 import { DESKS, SEATS } from './layout.js';
 import { useShallow } from 'zustand/react/shallow';
@@ -20,6 +20,7 @@ export default function Classroom({ onSeatClick, onBoardClick }) {
       <Room />
       <Whiteboard onClick={onBoardClick} />
       <ProfessorDesk />
+      <SideTable />
       {DESKS.map((d, i) => <Desk key={i} x={d.x} z={d.z} />)}
       {SEATS.map((s) => <Chair key={s.index} seat={s} onClick={onSeatClick} taken={taken.includes(s.index)} />)}
     </>

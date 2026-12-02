@@ -57,7 +57,7 @@ describe('handlers', () => {
 
     s = reduce(s, { type: 'seat_changed', player_id: 'bo', seat: 0 });
     expect(s.players.bo.seat).toBe(0);
-    expect(s.players.bo.position.x).toBe(-6.4);
+    expect(s.players.bo.position.x).toBe(-3.32);
 
     s = reduce(s, { type: 'player_left', player_id: 'bo' });
     expect(s.players.bo).toBeUndefined();

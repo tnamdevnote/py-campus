@@ -13,9 +13,9 @@ def room():
 
 # ---------------------------------------------------------------- joining
 
-def test_new_room_is_empty_with_20_free_seats(room):
+def test_new_room_is_empty_with_16_free_seats(room):
     assert room.is_empty()
-    assert len(room.seats) == 20
+    assert len(room.seats) == 16
     assert all(s.is_free() for s in room.seats)
     assert room.lobby_status().to_dict() == {"player_count": 0, "professor_taken": False, "full": False}
 
@@ -41,8 +41,9 @@ def test_only_one_professor(room):
     room.join("Ana", "student")  # students still welcome
 
 
-def test_room_holds_at_most_10(room):
-    for i in range(10):
+def test_room_holds_a_student_per_chair_plus_the_professor(room):
+    assert room.MAX_PLAYERS == len(room.seats) + 1 == 17
+    for i in range(17):
         room.join(f"s{i}", "student")
     assert room.is_full() and room.lobby_status().full
     with pytest.raises(RoomFull):
@@ -172,7 +173,7 @@ def test_switching_seats_frees_the_old_one(room):
     assert room.seats[2].occupant_id == ana.id
 
 
-@pytest.mark.parametrize("index", [-1, 20, 99])
+@pytest.mark.parametrize("index", [-1, 16, 99])
 def test_seat_must_exist(room, index):
     with pytest.raises(InvalidSeat):
         room.sit(room.join("Ana", "student"), index)
@@ -252,7 +253,7 @@ def test_internal_lists_are_protected(room):
     room.players.clear()          # a copy, so this does nothing to the room
     room.seats.clear()
     assert len(room.players) == 1
-    assert len(room.seats) == 20
+    assert len(room.seats) == 16
 
 
 def test_new_players_get_a_bevo_nobody_is_using(room):
