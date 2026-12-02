@@ -18,7 +18,7 @@ A small 3D web classroom for practicing Python together. Students and one profes
    - **The professor** writes a problem in the Problem tab and posts it, and can **Spotlight** any student's tab onto the big board.
 5. When the professor leaves, the spotlight clears and anyone can take the professor role. The class keeps going.
 
-Up to 17 people (16 students and a professor). No login and nothing is saved.
+Up to 25 people (24 students and a professor). No login and nothing is saved.
 
 ### Bevo avatars
 

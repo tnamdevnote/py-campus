@@ -1,10 +1,10 @@
 """The one classroom.
 
 OOP ideas here:
-- Composition: a Room is built from 16 Seats, a Whiteboard and a Chat, and it
+- Composition: a Room is built from 24 Seats, a Whiteboard and a Chat, and it
   creates and removes its Players. They don't exist outside the room.
 - Encapsulation: _players and _seats are private. Every change goes through a
-  method that checks the rules first, so "max 17 people", "one professor" and
+  method that checks the rules first, so "max 25 people", "one professor" and
   "one person per seat" can't be skipped.
 - Coordinator: Room decides what is allowed (it can see everyone). Player,
   Seat, Whiteboard and Chat each update their own state.
@@ -34,8 +34,8 @@ class Bounds:
 
     min_x: float = -5.0
     max_x: float = 5.0
-    min_z: float = -4.5
-    max_z: float = 5.0
+    min_z: float = -5.5
+    max_z: float = 6.0
 
     def clamp(self, pos: Position) -> Position:
         return Position(
@@ -59,13 +59,13 @@ class LobbyStatus:
 
 
 def default_seats() -> list[Seat]:
-    """16 seats, like the real classroom: 2 rows of 4 tables, 2 chairs per table.
+    """24 seats, like the real classroom: 3 rows of 4 tables, 2 chairs per table.
 
-    Front row left to right first (0-7), then the back row (8-15). Chairs sit
+    Front row left to right first (0-7), then the middle row (8-15), then the back (16-23). Chairs sit
     0.6 m behind their table. Must match SEATS in web/src/scene/layout.js.
     """
     seats = []
-    for z in (-1.6, 1.0):
+    for z in (-2.6, 0.0, 2.6):
         for table_x in (-2.85, -0.95, 0.95, 2.85):
             for dx in (-0.47, 0.47):
                 seats.append(Seat(len(seats), Position(round(table_x + dx, 2), 0.0, round(z + 0.6, 2), 3.14159)))
@@ -73,10 +73,10 @@ def default_seats() -> list[Seat]:
 
 
 class Room:
-    SEAT_COUNT = 16
+    SEAT_COUNT = 24
     MAX_PLAYERS = SEAT_COUNT + 1  # every student gets a chair, plus the professor
     MAX_NAME = 16
-    SPAWN = Position(0.0, 0.0, 4.0, 3.14159)
+    SPAWN = Position(0.0, 0.0, 5.0, 3.14159)
 
     def __init__(self, bounds: Bounds | None = None) -> None:
         self.bounds = bounds or Bounds()

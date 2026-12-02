@@ -4,7 +4,7 @@
 // The seat list must match default_seats() in server/pycampus/domain/room.py,
 // because the server refers to seats by their index.
 
-export const ROOM = { w: 11, d: 11, h: 3.6 };
+export const ROOM = { w: 11, d: 13, h: 3.6 };
 const FRONT = -ROOM.d / 2;
 
 // The projector screen in the middle of the front wall.
@@ -17,11 +17,11 @@ export const SIDE_TABLE = { x: 3.2, z: FRONT + 0.45, w: 1.4, h: 0.78, d: 0.6 };
 export const DOOR = { x: 4.55, w: 1.0, h: 2.2 };
 
 // High windows on the left wall, above the orange accent wall.
-export const WINDOWS_Z = [-3.6, -1.2, 1.2];
+export const WINDOWS_Z = [-4.6, -2.2, 0.2, 2.6];
 
-// Two rows of training tables, four tables per row, two chairs per table.
+// Three rows of training tables, four tables per row, two chairs per table.
 export const TABLE = { w: 1.9, d: 0.6, h: 0.76 };
-const ROWS_Z = [-1.6, 1.0];
+const ROWS_Z = [-2.6, 0.0, 2.6];
 const TABLES_X = [-2.85, -0.95, 0.95, 2.85];
 const CHAIR_DX = [-0.47, 0.47];
 const CHAIR_DZ = 0.6; // chairs sit behind their table, facing the screen
@@ -30,7 +30,7 @@ const round2 = (n) => Math.round(n * 100) / 100; // same rounding as the server
 
 export const DESKS = ROWS_Z.flatMap((z) => TABLES_X.map((x) => ({ x, z })));
 
-// 16 seats: front row left to right (0-7), then back row (8-15).
+// 24 seats: front row left to right (0-7), then the middle row (8-15), then the back row (16-23).
 export const SEATS = DESKS
   .flatMap((d) => CHAIR_DX.map((dx) => ({ x: round2(d.x + dx), z: round2(d.z + CHAIR_DZ) })))
   .map((s, index) => ({ index, ...s }));
@@ -44,4 +44,4 @@ export const SOLIDS = [
 ];
 
 // Where you appear after joining: the open floor behind the back row.
-export const SPAWN_Z = 4.0;
+export const SPAWN_Z = 5.0;
