@@ -758,12 +758,12 @@ function animate() {
       tmp.normalize().multiplyScalar(3);
       camGoal.set(fp.x + tmp.x, 2, fp.z + tmp.z); lookGoal.set(fp.x, 1.25, fp.z);
     } else {
-      camGoal.set(fp.x * 0.6, 4.6, Math.min(fp.z + 6.5, ROOM.d / 2 - 0.3)); lookGoal.set(fp.x * 0.5, 1.4, fp.z - 4);
+      camGoal.set(fp.x * 0.35, 7.2, Math.max(ROOM.d / 2 + 2.8, fp.z + 5)); lookGoal.set(fp.x * 0.25, 0, Math.min(0.5, fp.z - 3));
     }
     const c = 1 - Math.exp(-4 * dt);
     camera.position.lerp(camGoal, c); look.lerp(lookGoal, c); camera.lookAt(look);
   } else {
-    camera.position.set(Math.sin(t * 0.15) * 2.5, 4.6, 8.8); camera.lookAt(0, 1.4, -3.5);
+    camera.position.set(Math.sin(t * 0.15) * 2, 7.2, 9.3); camera.lookAt(0, 0, 0.5);
   }
   renderer.render(scene, camera);
   for (const v of players.values()) {

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { AISLE_X, BACK_Z, SEATS, SPAWN } from './layout.js';
+import { SEATS, SPAWN } from './layout.js';
 import { collide, myTarget } from './movement.js';
 import { useClassroom } from '../store/classroom.js';
 
@@ -14,12 +14,11 @@ export default function PlayerControls() {
   const keys = useRef(new Set());
   const sendState = useRef({ last: 0, dirty: false, standing: false });
 
-  // On joining: appear at the door, then walk down the right aisle to a
-  // random spot behind the back row. Each point is a "waypoint".
-  const walkIn = useRef([]);
+  // On joining: appear at the door and stay there. A small random offset
+  // keeps people who join together from standing inside each other.
   useEffect(() => {
-    Object.assign(myTarget, SPAWN);
-    walkIn.current = [{ x: AISLE_X, z: BACK_Z }, { x: -3 + Math.random() * 6, z: BACK_Z + (Math.random() - 0.5) * 0.6 }];
+    Object.assign(myTarget, { x: SPAWN.x + (Math.random() - 0.5) * 0.6, z: SPAWN.z + Math.random() * 0.6, ry: SPAWN.ry });
+    useClassroom.getState().send('move', { position: { ...myTarget } });
   }, []);
 
   useEffect(() => {
@@ -44,8 +43,6 @@ export default function PlayerControls() {
     const dx = (k.has('ArrowRight') ? 1 : 0) - (k.has('ArrowLeft') ? 1 : 0);
     const dz = (k.has('ArrowDown') ? 1 : 0) - (k.has('ArrowUp') ? 1 : 0);
 
-    if (me.seat != null || dx || dz) walkIn.current = []; // sitting or an arrow key ends the walk-in
-
     if (me.seat != null) {
       // Seated: an arrow key stands you up next to the chair. The server
       // treats any move as standing up, then answers with seat_changed.
@@ -59,16 +56,10 @@ export default function PlayerControls() {
     }
     st.standing = false;
 
-    let [mx, mz] = [dx, dz];
-    const next = walkIn.current[0];
-    if (!mx && !mz && next) {
-      [mx, mz] = [next.x - myTarget.x, next.z - myTarget.z];
-      if (Math.hypot(mx, mz) < 0.1) { walkIn.current.shift(); mx = mz = 0; st.dirty = true; }
-    }
-    if (mx || mz) {
-      const len = Math.hypot(mx, mz), step = Math.min(SPEED * Math.min(delta, 0.05), len);
-      const [x, z] = collide(myTarget.x + (mx / len) * step, myTarget.z + (mz / len) * step);
-      Object.assign(myTarget, { x, z, ry: Math.atan2(mx, mz) });
+    if (dx || dz) {
+      const len = Math.hypot(dx, dz), step = SPEED * Math.min(delta, 0.05);
+      const [x, z] = collide(myTarget.x + (dx / len) * step, myTarget.z + (dz / len) * step);
+      Object.assign(myTarget, { x, z, ry: Math.atan2(dx, dz) });
       st.dirty = true;
     }
     if (st.dirty && t - st.last > SEND_EVERY) {

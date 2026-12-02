@@ -43,8 +43,6 @@ export const SOLIDS = [
   ...ROWS_Z.map((z) => ({ x: 0, z, hw: rowHalfWidth, hd: TABLE.d / 2 })),
 ];
 
-// Everyone enters through the door, then walks down the right aisle to the
-// open floor behind the back row. Must match Room.SPAWN on the server.
+// Everyone enters through the door and waits just inside it.
+// Must match Room.SPAWN on the server.
 export const SPAWN = { x: DOOR.x, z: FRONT + 1.1, ry: 0 };
-export const AISLE_X = 4.6;
-export const BACK_Z = 5.0;
